@@ -1,4 +1,5 @@
 import base64
+import json
 import mimetypes
 from pathlib import Path
 import streamlit as st
@@ -13,36 +14,58 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-        .block-container { padding: 0.4rem 0.6rem; max-width: 100%; }
+        .block-container { padding: 0.35rem 0.5rem; max-width: 100%; }
         header[data-testid="stHeader"] { display: none; }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-base_dir = Path(__file__).parent
-html_content = (base_dir / "index.html").read_text(encoding="utf-8")
+BASE_DIR = Path(__file__).parent
 
-candidates = [
-    "portada.jpg",
-    "portada.jpeg",
-    "portada.png",
-    "portada.webp",
-    "1000300108.jpg",
-]
-cover_uri = "portada.jpg"
-for name in candidates:
-    p = base_dir / name
-    if p.exists():
-        mime = mimetypes.guess_type(p.name)[0] or "image/jpeg"
-        b64 = base64.b64encode(p.read_bytes()).decode("ascii")
-        cover_uri = f"data:{mime};base64,{b64}"
-        break
 
-html_content = html_content.replace(
-    'id="coverCanvas"',
-    f'id="coverCanvas" data-cover-src="{cover_uri}"',
+def find_cover_data_uri() -> str:
+    exact_names = [
+        "portada.jpg",
+        "portada.jpeg",
+        "portada.png",
+        "portada.webp",
+        "1000300108.jpg",
+        "1000300108.jpeg",
+        "1000300108.png",
+    ]
+    candidates = [BASE_DIR / name for name in exact_names if (BASE_DIR / name).exists()]
+
+    if not candidates:
+        for pattern in ("*portada*", "*1000300108*"):
+            matches = sorted(
+                p for p in BASE_DIR.glob(pattern)
+                if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"}
+            )
+            if matches:
+                candidates = matches
+                break
+
+    if not candidates:
+        return ""
+
+    cover_path = candidates[0]
+    mime = mimetypes.guess_type(cover_path.name)[0] or "image/jpeg"
+    encoded = base64.b64encode(cover_path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{encoded}"
+
+
+html_path = BASE_DIR / "index.html"
+html_content = html_path.read_text(encoding="utf-8")
+
+cover_uri = find_cover_data_uri()
+bootstrap_script = (
+    f"<script>window.__COVER_IMAGE__ = {json.dumps(cover_uri)};</script>"
 )
-html_content = html_content.replace("portada.jpg", cover_uri)
 
-components.html(html_content, height=1320, scrolling=True)
+if "</head>" in html_content:
+    html_content = html_content.replace("</head>", f"{bootstrap_script}\n</head>", 1)
+else:
+    html_content = bootstrap_script + html_content
+
+components.html(html_content, height=1360, scrolling=True)
