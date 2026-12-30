@@ -325,36 +325,92 @@
     }
 
     function startCoverAnimation(img) {
-      coverCanvas.width = img.naturalWidth || 640;
-      coverCanvas.height = img.naturalHeight || 960;
+      const w = img.naturalWidth || 640;
+      const h = img.naturalHeight || 960;
+      coverCanvas.width = w;
+      coverCanvas.height = h;
       coverLoaded = true;
+
+      // Lienzo base fuera de pantalla para evitar arrastres o halos
+      const baseCanvas = document.createElement('canvas');
+      baseCanvas.width = w;
+      baseCanvas.height = h;
+      const baseCtx = baseCanvas.getContext('2d');
+      baseCtx.drawImage(img, 0, 0, w, h);
+
+      const headerEnd = Math.floor(h * 0.20);
+      const flagTop = Math.floor(h * 0.20);
+      const flagBottom = Math.floor(h * 0.52);
+      const kidsTop = Math.floor(h * 0.50);
+      const kidsBottom = Math.floor(h * 0.86);
+
       let t = 0;
 
       function frame() {
-        const w = coverCanvas.width, h = coverCanvas.height;
         coverCtx.clearRect(0, 0, w, h);
-        coverCtx.drawImage(img, 0, 0, w, h);
 
-        const flagTop = Math.floor(h * 0.22);
-        const flagBottom = Math.floor(h * 0.50);
-        for (let y = flagTop; y < flagBottom; y += 4) {
-          const p = (y - flagTop) / (flagBottom - flagTop);
-          const waveX = Math.sin(t * 2.6 + y * 0.045) * (7 * Math.sin(p * Math.PI));
-          coverCtx.drawImage(img, 0, y, w, 4, waveX, y, w, 4);
+        // 1. Fondo completo base
+        coverCtx.drawImage(baseCanvas, 0, 0, w, h);
+
+        // 2. Banderas ondeando (onda horizontal + ripple vertical + luz de brisa)
+        const stripH = 3;
+        for (let y = flagTop; y < flagBottom; y += stripH) {
+          const ny = (y - flagTop) / Math.max(1, flagBottom - flagTop);
+          const envelope = Math.sin(ny * Math.PI);
+          const waveX = Math.sin(t * 3.1 - ny * 7.5) * 11 * envelope;
+          const waveY = Math.cos(t * 2.4 - ny * 5.0) * 2.5 * envelope;
+
+          coverCtx.drawImage(
+            baseCanvas,
+            0, y, w, stripH,
+            waveX, y + waveY, w, stripH
+          );
+
+          const shade = Math.sin(t * 3.1 - ny * 7.5) * 0.08 * envelope;
+          if (Math.abs(shade) > 0.01) {
+            coverCtx.fillStyle = shade > 0
+              ? `rgba(255, 250, 220, ${shade})`
+              : `rgba(20, 35, 45, ${-shade})`;
+            coverCtx.fillRect(0, y, w, stripH);
+          }
         }
 
-        const kidsTop = Math.floor(h * 0.50);
-        const kidsBottom = Math.floor(h * 0.85);
-        const marchY = Math.sin(t * 3.0) * 3.2;
-        const swayX = Math.cos(t * 1.5) * 1.8;
-        coverCtx.drawImage(img, 0, kidsTop, w, kidsBottom - kidsTop, swayX, kidsTop + marchY, w, kidsBottom - kidsTop);
+        // 3. Personajes moviéndose junto con las banderas (marcha escalonada + brisa)
+        const kidsH = kidsBottom - kidsTop;
+        const colW = 16;
+        for (let x = 0; x < w; x += colW) {
+          const nx = x / Math.max(1, w);
+          // Desfase de brisa de izquierda a derecha (como el viento que entra por las banderas)
+          const breezePhase = t * 2.9 - nx * 3.2;
+          const groupBounce = Math.abs(Math.sin(t * 2.6 + nx * 2.1)) * -6.5;
+          const swayX = Math.sin(breezePhase) * 6.5;
+          const tilt = Math.sin(t * 2.2 + nx * 1.4) * 0.018;
 
-        coverCtx.drawImage(img, 0, 0, w, flagTop, 0, 0, w, flagTop);
-        coverCtx.drawImage(img, 0, kidsBottom, w, h - kidsBottom, 0, kidsBottom, w, h - kidsBottom);
+          coverCtx.save();
+          // Anclar cerca de la base de los personajes para que no floten desconectados
+          const anchorX = x + colW * 0.5;
+          const anchorY = kidsBottom;
+          coverCtx.translate(anchorX + swayX, anchorY + groupBounce);
+          coverCtx.rotate(tilt);
+          coverCtx.drawImage(
+            baseCanvas,
+            x, kidsTop, colW, kidsH,
+            -colW * 0.5, -kidsH, colW, kidsH
+          );
+          coverCtx.restore();
+        }
 
-        t += 0.045;
+        // 4. Reestampar encabezado y pie para mantener la tipografía nítida
+        coverCtx.drawImage(baseCanvas, 0, 0, w, headerEnd, 0, 0, w, headerEnd);
+        coverCtx.drawImage(baseCanvas, 0, kidsBottom, w, h - kidsBottom, 0, kidsBottom, w, h - kidsBottom);
+
+        t += 0.04;
         coverRaf = requestAnimationFrame(frame);
       }
+
+      if (coverRaf) cancelAnimationFrame(coverRaf);
+      frame();
+    }
 
       if (coverRaf) cancelAnimationFrame(coverRaf);
       frame();
