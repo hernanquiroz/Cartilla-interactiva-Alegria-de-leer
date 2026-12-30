@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>La Alegría de Leer Interactiva — Vocal A</title>
+  <title>La Alegría de Leer Interactiva — Cartilla Completa</title>
   <style>
     :root {
-      --bg: #f6efe2;
-      --paper: #fffdf8;
-      --ink: #2b241c;
+      --bg: #f3ebda;
+      --paper: #fffdf7;
+      --ink: #2a221a;
       --green: #026937;
       --green-dark: #014b27;
       --gold: #c99220;
-      --border: #d8c8aa;
-      --shadow: 0 10px 28px rgba(43, 36, 28, 0.08);
+      --red: #b03025;
+      --border: #cbb793;
+      --shadow: 0 10px 28px rgba(42, 34, 26, 0.09);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,20 +30,20 @@
 
     .app-container {
       width: 100%;
-      max-width: 1600px;
+      max-width: 1650px;
       margin: 0 auto;
-      padding: clamp(10px, 2vw, 28px);
+      padding: clamp(10px, 2vw, 26px);
       display: flex;
       flex-direction: column;
-      gap: clamp(12px, 2vw, 24px);
+      gap: clamp(12px, 1.6vw, 20px);
     }
 
-    /* ENCABEZADO */
+    /* ENCABEZADO ESTILO CARTILLA 1932 */
     header {
       background: var(--paper);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: clamp(12px, 2vw, 24px) clamp(16px, 3vw, 32px);
+      border: 3px double var(--border);
+      border-radius: 14px;
+      padding: clamp(12px, 2vw, 22px) clamp(16px, 3vw, 28px);
       box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
@@ -54,63 +55,137 @@
     .title-group {
       display: flex;
       align-items: center;
-      gap: clamp(12px, 2vw, 22px);
+      gap: clamp(12px, 2vw, 20px);
     }
 
     .letter-badge {
-      width: clamp(58px, 7vw, 96px);
-      height: clamp(58px, 7vw, 96px);
+      width: clamp(60px, 6.8vw, 96px);
+      height: clamp(60px, 6.8vw, 96px);
       border-radius: 50%;
       background: var(--green);
       color: #fff;
       display: grid;
       place-items: center;
-      font-size: clamp(2rem, 4vw, 3.6rem);
+      font-size: clamp(1.7rem, 3.3vw, 2.9rem);
       font-weight: bold;
       border: 4px solid var(--gold);
       flex-shrink: 0;
+      text-align: center;
+      line-height: 1;
     }
 
     .title-text h1 {
       margin: 0;
-      font-size: clamp(1.25rem, 2.8vw, 2.4rem);
+      font-size: clamp(1.2rem, 2.5vw, 2.15rem);
       color: var(--green);
+      letter-spacing: 0.4px;
     }
 
     .title-text p {
       margin: 4px 0 0;
-      font-size: clamp(0.85rem, 1.4vw, 1.2rem);
-      color: #5a4f40;
+      font-size: clamp(0.84rem, 1.25vw, 1.1rem);
+      color: #5a4e3e;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-pill {
+      background: #f5ebd6;
+      border: 2px solid var(--gold);
+      border-radius: 99px;
+      padding: 8px 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.82rem, 1.1vw, 0.98rem);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* SELECTOR DE CAPÍTULO (I. VOCALES / II. SÍLABAS M) */
+    .chapter-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(8px, 1.2vw, 16px);
+    }
+
+    .chapter-btn {
+      background: var(--paper);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(10px, 1.2vw, 14px);
+      font-family: "Georgia", serif;
+      font-size: clamp(0.95rem, 1.45vw, 1.25rem);
+      font-weight: bold;
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chapter-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    /* PESTAÑAS DE LECCIÓN */
+    .lesson-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(6px, 1vw, 14px);
+    }
+
+    .lesson-tab {
+      background: var(--paper);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(8px, 1.1vw, 13px) 6px;
+      font-family: "Georgia", serif;
+      font-size: clamp(1rem, 1.9vw, 1.55rem);
+      font-weight: bold;
+      color: var(--ink);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+
+    .lesson-tab.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .tab-star {
+      font-size: 0.75em;
+      margin-left: 4px;
+      color: var(--gold);
+    }
+
+    /* BOTONES */
     .btn-primary {
       background: var(--green);
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: clamp(10px, 1.2vw, 16px) clamp(16px, 2vw, 26px);
-      font-size: clamp(0.9rem, 1.3vw, 1.2rem);
+      border-radius: 10px;
+      padding: clamp(9px, 1.1vw, 14px) clamp(14px, 1.8vw, 22px);
+      font-size: clamp(0.86rem, 1.18vw, 1.08rem);
       font-weight: 600;
       font-family: system-ui, -apple-system, sans-serif;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 4px 10px rgba(2, 105, 55, 0.25);
-      transition: transform 0.15s ease, background 0.15s ease;
     }
-
-    .btn-primary:hover { background: var(--green-dark); transform: translateY(-1px); }
-    .btn-primary:active { transform: scale(0.97); }
 
     .btn-gold {
       background: var(--gold);
       color: #fff;
       border: none;
-      border-radius: 10px;
-      padding: clamp(8px, 1vw, 12px) clamp(12px, 1.6vw, 20px);
-      font-size: clamp(0.85rem, 1.15vw, 1.05rem);
+      border-radius: 9px;
+      padding: clamp(7px, 0.9vw, 11px) clamp(11px, 1.4vw, 16px);
+      font-size: clamp(0.82rem, 1.05vw, 0.98rem);
       font-weight: 600;
       font-family: system-ui, -apple-system, sans-serif;
       cursor: pointer;
@@ -120,56 +195,83 @@
       background: #fff;
       color: var(--ink);
       border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: clamp(7px, 0.9vw, 11px) clamp(11px, 1.4vw, 18px);
-      font-size: clamp(0.82rem, 1.1vw, 1rem);
+      border-radius: 9px;
+      padding: clamp(6px, 0.8vw, 10px) clamp(10px, 1.2vw, 15px);
+      font-size: clamp(0.8rem, 1.02vw, 0.95rem);
       font-family: system-ui, -apple-system, sans-serif;
       cursor: pointer;
       font-weight: 600;
     }
 
-    /* PALETA */
+    /* TIRA DE LECTURA SILÁBICA */
+    .reading-strip {
+      background: var(--paper);
+      border: 2px dashed var(--gold);
+      border-radius: 12px;
+      padding: clamp(10px, 1.5vw, 16px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .reading-strip.visible { display: flex; }
+
+    .syllable-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .syllable-chip {
+      background: #fbf4e4;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 18px;
+      font-size: clamp(1.1rem, 2vw, 1.65rem);
+      font-weight: bold;
+      color: var(--green);
+      cursor: pointer;
+    }
+    .syllable-chip:active { transform: scale(0.95); }
+
+    /* BARRA DE CRAYONES */
     .toolbar {
       background: var(--paper);
       border: 2px solid var(--border);
-      border-radius: 16px;
-      padding: clamp(10px, 1.5vw, 18px);
+      border-radius: 14px;
+      padding: clamp(10px, 1.3vw, 15px);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      box-shadow: var(--shadow);
     }
 
     .palette {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: clamp(8px, 1vw, 14px);
+      gap: clamp(8px, 1vw, 13px);
     }
 
     .swatch {
-      width: clamp(32px, 3.4vw, 48px);
-      height: clamp(32px, 3.4vw, 48px);
+      width: clamp(30px, 3.1vw, 44px);
+      height: clamp(30px, 3.1vw, 44px);
       border-radius: 50%;
       border: 3px solid transparent;
       cursor: pointer;
-      transition: transform 0.15s ease;
       box-shadow: inset 0 -3px 6px rgba(0,0,0,0.18);
     }
-
-    .swatch.active {
-      border-color: var(--ink);
-      transform: scale(1.14);
-    }
+    .swatch.active { border-color: var(--ink); transform: scale(1.12); }
 
     .size-control {
       display: flex;
       align-items: center;
       gap: 10px;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+      font-size: clamp(0.84rem, 1.1vw, 1rem);
       font-weight: 600;
     }
 
@@ -177,160 +279,106 @@
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: clamp(12px, 2vw, 24px);
+      gap: clamp(12px, 2vw, 22px);
     }
-
-    @media (max-width: 960px) {
-      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 640px) {
-      .cards-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 960px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--paper);
       border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: clamp(12px, 1.8vw, 22px);
+      border-radius: 16px;
+      padding: clamp(12px, 1.5vw, 20px);
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
+      gap: 10px;
+      position: relative;
     }
-
     .card.done { border-color: var(--green); }
 
-    .card-title {
-      font-size: clamp(1.15rem, 1.8vw, 1.7rem);
-      margin: 0;
-      letter-spacing: 0.5px;
+    .card-badge-done {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 1.35rem;
+      display: none;
     }
+    .card.done .card-badge-done { display: block; }
 
-    .card-title span.hl { color: #c0392b; font-weight: bold; }
+    .card-title {
+      font-size: clamp(1.15rem, 1.8vw, 1.65rem);
+      margin: 0;
+    }
+    .card-title span.hl { color: var(--red); font-weight: bold; }
 
     .canvas-stage {
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-width: 340px;
-      position: relative;
+      max-width: 320px;
       background: #fff;
       border: 2px dashed var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       touch-action: none;
     }
+    .canvas-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 
-    .canvas-stage canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
+    @keyframes bounceJoy {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-10px) scale(1.04); }
+      65% { transform: translateY(-3px) scale(0.98); }
     }
+    @keyframes wobbleJoy {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+    .anim-bounce { animation: bounceJoy 0.65s ease-in-out 3; }
+    .anim-wobble { animation: wobbleJoy 0.55s ease-in-out 4; }
 
-    /* Animaciones al completar */
-    @keyframes floatBuzz {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      25% { transform: translate(6px, -8px) rotate(4deg); }
-      50% { transform: translate(-5px, -12px) rotate(-4deg); }
-      75% { transform: translate(4px, -4px) rotate(2deg); }
-    }
-    @keyframes planeFly {
-      0%, 100% { transform: translate(0, 0) rotate(0deg); }
-      50% { transform: translate(12px, -14px) rotate(-8deg); }
-    }
-    @keyframes treeSway {
-      0%, 100% { transform: rotate(0deg); transform-origin: bottom center; }
-      30% { transform: rotate(3.5deg); transform-origin: bottom center; }
-      70% { transform: rotate(-3.5deg); transform-origin: bottom center; }
-    }
+    .progress-wrap { width: 100%; height: 11px; background: #e9dec8; border-radius: 99px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.2s ease; }
 
-    .anim-abeja { animation: floatBuzz 0.55s ease-in-out 4; }
-    .anim-avion { animation: planeFly 0.8s ease-in-out 3; }
-    .anim-arbol { animation: treeSway 0.8s ease-in-out 3; }
-
-    .progress-wrap {
-      width: 100%;
-      height: 12px;
-      background: #ebe1cf;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--gold), var(--green));
-      transition: width 0.2s ease;
-    }
-
-    .card-actions {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .card-actions { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* PLANA DE CALIGRAFÍA */
     .plana-section {
       background: var(--paper);
-      border: 2px solid var(--border);
-      border-radius: 18px;
-      padding: clamp(14px, 2vw, 26px);
+      border: 3px double var(--border);
+      border-radius: 16px;
+      padding: clamp(14px, 2vw, 22px);
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .plana-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .plana-header h2 {
-      margin: 0;
-      font-size: clamp(1.15rem, 2vw, 1.8rem);
-      color: var(--green);
-    }
-
-    .plana-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .plana-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+    .plana-header h2 { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.65rem); color: var(--green); }
+    .plana-controls { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .plana-canvas-wrap {
       width: 100%;
-      height: clamp(170px, 26vw, 280px);
+      height: clamp(165px, 24vw, 265px);
       border: 2px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       overflow: hidden;
       background: #fffdf9;
       touch-action: none;
     }
+    #planaCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 
-    #planaCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-      cursor: crosshair;
-    }
-
-    .status-note {
+    .footer-note {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
       font-family: system-ui, -apple-system, sans-serif;
-      font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+      font-size: clamp(0.8rem, 1.05vw, 0.94rem);
       color: #6b5e4c;
-      text-align: center;
     }
   </style>
 </head>
@@ -338,537 +386,474 @@
   <div class="app-container">
     <header>
       <div class="title-group">
-        <div class="letter-badge">a A</div>
+        <div class="letter-badge" id="badgeLetter">a A</div>
         <div class="title-text">
           <h1>La Alegría de Leer Interactiva</h1>
-          <p>Colorea sin salirte del borde para dar vida y sonido a cada dibujo (Método Ideovisual)</p>
+          <p id="subtitleText">Edición ideovisual digital · Inspirada en la cartilla clásica de 1932</p>
         </div>
       </div>
-      <button class="btn-primary" id="btnSoundLetter">🔊 Escuchar la "a"</button>
+      <div class="header-right">
+        <div class="progress-pill" id="globalProgress">⭐ 0 / 20 completadas</div>
+        <button class="btn-primary" id="btnSoundLetter">🔊 Escuchar lección</button>
+      </div>
     </header>
+
+    <div class="chapter-bar">
+      <button class="chapter-btn active" data-chapter="vocales">I. Las Vocales (a · e · i · o · u)</button>
+      <button class="chapter-btn" data-chapter="silabas">II. Sílabas directas (ma · me · mi · mo · mu)</button>
+    </div>
+
+    <nav class="lesson-tabs" id="lessonTabs"></nav>
+
+    <div class="reading-strip" id="readingStrip">
+      <div style="font-size:clamp(0.9rem,1.2vw,1.1rem);color:#5a4e3e;">
+        Toca cada sílaba o frase para escucharla (lectura clásica de cartilla):
+      </div>
+      <div class="syllable-chips" id="syllableChips"></div>
+    </div>
 
     <div class="toolbar">
       <div class="palette" id="palette"></div>
       <div class="size-control">
-        <label for="brushSize">Grosor del crayón:</label>
+        <label for="brushSize">Grosor:</label>
         <input type="range" id="brushSize" min="10" max="42" value="22" />
       </div>
     </div>
 
-    <div class="cards-grid">
-      <!-- ABEJA -->
-      <div class="card" id="card-abeja">
-        <h3 class="card-title"><span class="hl">A</span>beja</h3>
-        <div class="canvas-stage" id="stage-abeja">
-          <canvas id="canvas-abeja" width="320" height="320"></canvas>
-        </div>
-        <div class="progress-wrap"><div class="progress-bar" id="prog-abeja"></div></div>
-        <div class="card-actions">
-          <button class="btn-gold" data-play="abeja">▶ ¡Darle vida!</button>
-          <button class="btn-outline" data-clear="abeja">↺ Borrar</button>
-        </div>
-      </div>
-
-      <!-- AVIÓN -->
-      <div class="card" id="card-avion">
-        <h3 class="card-title"><span class="hl">A</span>vión</h3>
-        <div class="canvas-stage" id="stage-avion">
-          <canvas id="canvas-avion" width="320" height="320"></canvas>
-        </div>
-        <div class="progress-wrap"><div class="progress-bar" id="prog-avion"></div></div>
-        <div class="card-actions">
-          <button class="btn-gold" data-play="avion">▶ ¡Darle vida!</button>
-          <button class="btn-outline" data-clear="avion">↺ Borrar</button>
-        </div>
-      </div>
-
-      <!-- ÁRBOL -->
-      <div class="card" id="card-arbol">
-        <h3 class="card-title"><span class="hl">Á</span>rbol</h3>
-        <div class="canvas-stage" id="stage-arbol">
-          <canvas id="canvas-arbol" width="320" height="320"></canvas>
-        </div>
-        <div class="progress-wrap"><div class="progress-bar" id="prog-arbol"></div></div>
-        <div class="card-actions">
-          <button class="btn-gold" data-play="arbol">▶ ¡Darle vida!</button>
-          <button class="btn-outline" data-clear="arbol">↺ Borrar</button>
-        </div>
-      </div>
-    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
 
     <section class="plana-section">
       <div class="plana-header">
-        <h2>Plana de caligrafía (Dedo o lápiz óptico)</h2>
+        <h2 id="planaTitle">Plana de caligrafía — a A (Dedo o lápiz óptico)</h2>
         <div class="plana-controls">
-          <button class="btn-outline" data-mode="lower">a minúscula</button>
-          <button class="btn-outline" data-mode="upper">A mayúscula</button>
-          <button class="btn-outline" data-mode="both">a A combinada</button>
+          <button class="btn-outline" data-mode="lower" id="btnModeLower">minúscula</button>
+          <button class="btn-outline" data-mode="upper" id="btnModeUpper">mayúscula</button>
+          <button class="btn-outline" data-mode="both" id="btnModeBoth">combinada</button>
           <button class="btn-outline" id="btnClearPlana">↺ Limpiar plana</button>
         </div>
       </div>
-      <div class="plana-canvas-wrap">
-        <canvas id="planaCanvas"></canvas>
-      </div>
-      <div class="status-note" id="audioStatus">
-        Consejo: Al tocar cualquier botón o empezar a pintar se activa el audio automáticamente.
+      <div class="plana-canvas-wrap"><canvas id="planaCanvas"></canvas></div>
+      <div class="footer-note">
+        <span id="audioStatus">Consejo: El progreso se guarda automáticamente en este dispositivo.</span>
+        <button class="btn-outline" id="btnResetProgress">🗑 Reiniciar progreso</button>
       </div>
     </section>
   </div>
 
   <script>
-    /* ============== SISTEMA DE AUDIO ROBUSTO ============== */
-    let audioCtx = null;
+    const STORAGE_KEY = 'alegria_de_leer_progreso_v1';
+    let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+      updateGlobalProgress();
+    }
+
+    /* ============== CONTENIDO DE LA CARTILLA ============== */
+    const CHAPTERS = {
+      vocales: {
+        a: { label: 'a A', lower: 'a', upper: 'A', phrase: 'A. A de abeja, avión y árbol.',
+          items: [
+            { id: 'abeja', first: 'A', rest: 'beja', speak: 'Abeja. A de abeja.', anim: 'anim-wobble', sound: 'buzz' },
+            { id: 'avion', first: 'A', rest: 'vión', speak: 'Avión. A de avión.', anim: 'anim-bounce', sound: 'whoosh' },
+            { id: 'arbol', first: 'Á', rest: 'rbol', speak: 'Árbol. A de árbol.', anim: 'anim-wobble', sound: 'wind' },
+          ]},
+        e: { label: 'e E', lower: 'e', upper: 'E', phrase: 'E. E de estrella, escudo y espejo.',
+          items: [
+            { id: 'estrella', first: 'E', rest: 'strella', speak: 'Estrella. E de estrella.', anim: 'anim-bounce', sound: 'chime' },
+            { id: 'escudo', first: 'E', rest: 'scudo', speak: 'Escudo. E de escudo.', anim: 'anim-wobble', sound: 'drum' },
+            { id: 'espejo', first: 'E', rest: 'spejo', speak: 'Espejo. E de espejo.', anim: 'anim-bounce', sound: 'chime' },
+          ]},
+        i: { label: 'i I', lower: 'i', upper: 'I', phrase: 'I. I de isla, imán e iglesia.',
+          items: [
+            { id: 'isla', first: 'I', rest: 'sla', speak: 'Isla. I de isla.', anim: 'anim-wobble', sound: 'wind' },
+            { id: 'iman', first: 'I', rest: 'mán', speak: 'Imán. I de imán.', anim: 'anim-bounce', sound: 'ping' },
+            { id: 'iglesia', first: 'I', rest: 'glesia', speak: 'Iglesia. I de iglesia.', anim: 'anim-wobble', sound: 'bell' },
+          ]},
+        o: { label: 'o O', lower: 'o', upper: 'O', phrase: 'O. O de oso, ojo y olla.',
+          items: [
+            { id: 'oso', first: 'O', rest: 'so', speak: 'Oso. O de oso.', anim: 'anim-wobble', sound: 'growl' },
+            { id: 'ojo', first: 'O', rest: 'jo', speak: 'Ojo. O de ojo.', anim: 'anim-bounce', sound: 'ping' },
+            { id: 'olla', first: 'O', rest: 'lla', speak: 'Olla. O de olla.', anim: 'anim-wobble', sound: 'drum' },
+          ]},
+        u: { label: 'u U', lower: 'u', upper: 'U', phrase: 'U. U de uvas, uña y uno.',
+          items: [
+            { id: 'uvas', first: 'U', rest: 'vas', speak: 'Uvas. U de uvas.', anim: 'anim-bounce', sound: 'pop' },
+            { id: 'una', first: 'U', rest: 'ña', speak: 'Uña. U de uña.', anim: 'anim-wobble', sound: 'ping' },
+            { id: 'uno', first: 'U', rest: 'no', speak: 'Uno. U de uno.', anim: 'anim-bounce', sound: 'chime' },
+          ]}
+      },
+      silabas: {
+        ma: { label: 'ma', lower: 'ma', upper: 'Ma', phrase: 'Ma. Ma de mamá.',
+          reading: ['ma', 'Ma', 'ma-má', 'Mi mamá me ama'],
+          items: [{ id: 'mama', first: 'Ma', rest: 'má', speak: 'Mamá. Ma de mamá.', anim: 'anim-bounce', sound: 'chime' }]},
+        me: { label: 'me', lower: 'me', upper: 'Me', phrase: 'Me. Me de mesa.',
+          reading: ['me', 'Me', 'me-sa', 'La mesa es mía'],
+          items: [{ id: 'mesa', first: 'Me', rest: 'sa', speak: 'Mesa. Me de mesa.', anim: 'anim-wobble', sound: 'drum' }]},
+        mi: { label: 'mi', lower: 'mi', upper: 'Mi', phrase: 'Mi. Mi de miel.',
+          reading: ['mi', 'Mi', 'miel', 'Amo a mi mamá'],
+          items: [{ id: 'miel', first: 'Mi', rest: 'el', speak: 'Miel. Mi de miel.', anim: 'anim-bounce', sound: 'pop' }]},
+        mo: { label: 'mo', lower: 'mo', upper: 'Mo', phrase: 'Mo. Mo de mono.',
+          reading: ['mo', 'Mo', 'mo-no', 'Ese mono mira'],
+          items: [{ id: 'mono', first: 'Mo', rest: 'no', speak: 'Mono. Mo de mono.', anim: 'anim-wobble', sound: 'growl' }]},
+        mu: { label: 'mu', lower: 'mu', upper: 'Mu', phrase: 'Mu. Mu de mula.',
+          reading: ['mu', 'Mu', 'mu-la', 'La mula camina'],
+          items: [{ id: 'mula', first: 'Mu', rest: 'la', speak: 'Mula. Mu de mula.', anim: 'anim-bounce', sound: 'whoosh' }]},
+      }
+    };
+
+    const TOTAL_ITEMS = 20;
+    let currentChapter = 'vocales';
+    let currentKey = 'a';
+    let currentColor = '#e6b800';
+    let brushSize = 22;
+    let planaMode = 'both';
+
+    function updateGlobalProgress() {
+      const count = Object.keys(completed).filter(k => completed[k]).length;
+      document.getElementById('globalProgress').textContent = `⭐ ${count} / ${TOTAL_ITEMS} completadas`;
+      document.querySelectorAll('.lesson-tab').forEach(btn => {
+        const ch = currentChapter, key = btn.dataset.key;
+        const allDone = CHAPTERS[ch][key].items.every(it => completed[it.id]);
+        const star = btn.querySelector('.tab-star');
+        if (star) star.textContent = allDone ? '★' : '';
+      });
+    }
+
+    /* ============== AUDIO ROBUSTO ============== */
+    let audioCtx = null;
     function unlockAudio() {
       if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const status = document.getElementById('audioStatus');
-      if (status && audioCtx) {
-        status.textContent = "🔊 Audio activado. ¡Colorea las figuras o pulsa '¡Darle vida!'";
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
     function speakText(text) {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'es-CO';
-        utter.rate = 0.88;
-        utter.pitch = 1.05;
-        window.speechSynthesis.speak(utter);
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-CO'; u.rate = 0.88; u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
       }
     }
 
-    function playBeeSound() {
+    function playFx(kind, speakStr) {
       unlockAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const mod = audioCtx.createOscillator();
-      const modGain = audioCtx.createGain();
-      const gain = audioCtx.createGain();
-
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(145, now);
-      mod.frequency.setValueAtTime(28, now);
-      modGain.gain.setValueAtTime(22, now);
-
-      mod.connect(modGain);
-      modGain.connect(osc.frequency);
-
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + 0.15);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
-
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      mod.start(now);
-      osc.stop(now + 1.45);
-      mod.stop(now + 1.45);
-
-      setTimeout(() => speakText("Abeja. A de abeja."), 300);
+      if (audioCtx) {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        if (kind === 'buzz' || kind === 'growl') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(kind === 'buzz' ? 145 : 100, now);
+          gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.15, now + 0.12); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        } else if (kind === 'chime' || kind === 'bell' || kind === 'ping') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(kind === 'bell' ? 523.25 : 659.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.25);
+          gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.2, now + 0.05); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        } else {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.3);
+          gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        }
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.85);
+      }
+      setTimeout(() => speakText(speakStr), 220);
     }
 
-    function playPlaneSound() {
-      unlockAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const bufferSize = audioCtx.sampleRate * 1.6;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(220, now);
-      filter.frequency.exponentialRampToValueAtTime(900, now + 0.8);
-      filter.frequency.exponentialRampToValueAtTime(200, now + 1.5);
-
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.25, now + 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      noise.start(now);
-
-      setTimeout(() => speakText("Avión. A de avión."), 300);
-    }
-
-    function playTreeSound() {
-      unlockAudio();
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      const bufferSize = audioCtx.sampleRate * 1.5;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(600, now);
-      filter.Q.setValueAtTime(1.5, now);
-
-      const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.45);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      noise.start(now);
-
-      setTimeout(() => speakText("Árbol. A de árbol."), 250);
-    }
-
-    document.getElementById('btnSoundLetter').addEventListener('click', () => {
-      unlockAudio();
-      speakText("A. A de abeja, avión y árbol.");
-    });
-
-    /* ============== PALETA DE COLORES ============== */
-    const COLORS = ['#e6b800', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#8e5a2b', '#2c3e50'];
-    let currentColor = COLORS[0];
-    let brushSize = 22;
-
-    const paletteEl = document.getElementById('palette');
-    COLORS.forEach((hex, idx) => {
-      const btn = document.createElement('button');
-      btn.className = 'swatch' + (idx === 0 ? ' active' : '');
-      btn.style.background = hex;
-      btn.setAttribute('aria-label', 'Color ' + hex);
-      btn.addEventListener('click', () => {
-        unlockAudio();
-        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-        btn.classList.add('active');
-        currentColor = hex;
-      });
-      paletteEl.appendChild(btn);
-    });
-
-    document.getElementById('brushSize').addEventListener('input', (e) => {
-      brushSize = parseInt(e.target.value, 10);
-    });
-
-    /* ============== SILUETAS CON RECORTE (CLIP) ============== */
-    function defineShapePath(ctx, type) {
+    /* ============== SILUETAS CON RECORTE ============== */
+    function defineShapePath(ctx, id) {
       ctx.beginPath();
-      if (type === 'abeja') {
-        // Cuerpo principal + alas + cabeza como región pintable
-        ctx.ellipse(160, 175, 78, 52, 0, 0, Math.PI * 2);
-        ctx.moveTo(155, 128);
-        ctx.ellipse(125, 110, 42, 26, -0.45, 0, Math.PI * 2);
-        ctx.moveTo(220, 128);
-        ctx.ellipse(195, 110, 42, 26, 0.45, 0, Math.PI * 2);
-      } else if (type === 'avion') {
-        // Fuselaje
-        ctx.moveTo(40, 170);
-        ctx.quadraticCurveTo(160, 118, 280, 165);
-        ctx.quadraticCurveTo(160, 212, 40, 170);
-        // Ala superior
-        ctx.moveTo(125, 155);
-        ctx.lineTo(175, 85);
-        ctx.lineTo(205, 92);
-        ctx.lineTo(172, 155);
-        // Ala inferior
-        ctx.moveTo(125, 180);
-        ctx.lineTo(175, 245);
-        ctx.lineTo(205, 238);
-        ctx.lineTo(172, 180);
-        // Cola
-        ctx.moveTo(55, 162);
-        ctx.lineTo(42, 115);
-        ctx.lineTo(75, 125);
-        ctx.lineTo(88, 160);
-      } else if (type === 'arbol') {
-        // Copa
-        ctx.arc(160, 120, 62, 0, Math.PI * 2);
-        ctx.arc(112, 145, 48, 0, Math.PI * 2);
-        ctx.arc(208, 145, 48, 0, Math.PI * 2);
-        // Tronco
-        ctx.rect(134, 185, 52, 95);
+      switch (id) {
+        case 'abeja':
+          ctx.ellipse(160, 175, 78, 52, 0, 0, Math.PI * 2);
+          ctx.moveTo(155, 128); ctx.ellipse(125, 110, 42, 26, -0.45, 0, Math.PI * 2);
+          ctx.moveTo(220, 128); ctx.ellipse(195, 110, 42, 26, 0.45, 0, Math.PI * 2);
+          break;
+        case 'avion':
+          ctx.moveTo(40, 170); ctx.quadraticCurveTo(160, 118, 280, 165); ctx.quadraticCurveTo(160, 212, 40, 170);
+          ctx.moveTo(125, 155); ctx.lineTo(175, 85); ctx.lineTo(205, 92); ctx.lineTo(172, 155);
+          ctx.moveTo(125, 180); ctx.lineTo(175, 245); ctx.lineTo(205, 238); ctx.lineTo(172, 180);
+          ctx.moveTo(55, 162); ctx.lineTo(42, 115); ctx.lineTo(75, 125); ctx.lineTo(88, 160);
+          break;
+        case 'arbol':
+          ctx.arc(160, 120, 62, 0, Math.PI * 2); ctx.arc(112, 145, 48, 0, Math.PI * 2); ctx.arc(208, 145, 48, 0, Math.PI * 2);
+          ctx.rect(134, 185, 52, 95);
+          break;
+        case 'estrella':
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 115 : 48, a = -Math.PI / 2 + i * Math.PI / 5;
+            const x = 160 + r * Math.cos(a), y = 165 + r * Math.sin(a);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          break;
+        case 'escudo':
+          ctx.moveTo(85, 70); ctx.lineTo(235, 70); ctx.lineTo(235, 160);
+          ctx.quadraticCurveTo(235, 235, 160, 275); ctx.quadraticCurveTo(85, 235, 85, 160); ctx.closePath();
+          break;
+        case 'espejo':
+          ctx.ellipse(160, 125, 68, 86, 0, 0, Math.PI * 2); ctx.rect(144, 210, 32, 72);
+          break;
+        case 'isla':
+          ctx.moveTo(50, 225); ctx.quadraticCurveTo(160, 150, 270, 225); ctx.closePath(); ctx.rect(150, 105, 20, 90);
+          ctx.moveTo(160, 105); ctx.quadraticCurveTo(95, 75, 75, 125); ctx.quadraticCurveTo(118, 115, 160, 105);
+          ctx.moveTo(160, 105); ctx.quadraticCurveTo(225, 75, 245, 125); ctx.quadraticCurveTo(202, 115, 160, 105);
+          break;
+        case 'iman':
+          ctx.arc(160, 155, 88, Math.PI, 0, true); ctx.lineTo(248, 80); ctx.lineTo(202, 80); ctx.lineTo(202, 155);
+          ctx.arc(160, 155, 42, 0, Math.PI, false); ctx.lineTo(118, 80); ctx.lineTo(72, 80); ctx.closePath();
+          break;
+        case 'iglesia':
+          ctx.rect(92, 150, 136, 120); ctx.moveTo(82, 150); ctx.lineTo(160, 82); ctx.lineTo(238, 150); ctx.closePath(); ctx.rect(150, 42, 20, 42);
+          break;
+        case 'oso': case 'mono':
+          ctx.arc(160, 175, 78, 0, Math.PI * 2); ctx.arc(90, 125, 28, 0, Math.PI * 2); ctx.arc(230, 125, 28, 0, Math.PI * 2);
+          break;
+        case 'ojo':
+          ctx.moveTo(45, 160); ctx.quadraticCurveTo(160, 72, 275, 160); ctx.quadraticCurveTo(160, 248, 45, 160); ctx.closePath();
+          break;
+        case 'olla':
+          ctx.roundRect(78, 122, 164, 132, 26); ctx.rect(48, 148, 30, 26); ctx.rect(242, 148, 30, 26); ctx.rect(115, 94, 90, 28);
+          break;
+        case 'uvas':
+          [[130,115],[165,115],[200,115],[112,155],[148,155],[184,155],[218,155],[130,195],[165,195],[200,195],[148,235],[184,235],[165,270]].forEach(([x,y]) => {
+            ctx.moveTo(x+24, y); ctx.arc(x, y, 24, 0, Math.PI * 2);
+          });
+          break;
+        case 'una':
+          ctx.roundRect(102, 72, 116, 196, 56);
+          break;
+        case 'uno':
+          ctx.moveTo(118, 108); ctx.lineTo(175, 62); ctx.lineTo(192, 62); ctx.lineTo(192, 250); ctx.lineTo(148, 250); ctx.lineTo(148, 124); ctx.lineTo(118, 142); ctx.closePath();
+          break;
+        case 'mama': // Corazón simbólico
+          ctx.moveTo(160, 250);
+          ctx.bezierCurveTo(60, 185, 50, 95, 118, 82);
+          ctx.bezierCurveTo(145, 76, 155, 102, 160, 115);
+          ctx.bezierCurveTo(165, 102, 175, 76, 202, 82);
+          ctx.bezierCurveTo(270, 95, 260, 185, 160, 250);
+          ctx.closePath();
+          break;
+        case 'mesa':
+          ctx.rect(52, 115, 216, 36); ctx.rect(74, 151, 24, 112); ctx.rect(222, 151, 24, 112);
+          break;
+        case 'miel': // Tarro de miel
+          ctx.roundRect(96, 102, 128, 158, 34); ctx.roundRect(108, 70, 104, 34, 10);
+          break;
+        case 'mula': // Cabeza estilizada
+          ctx.ellipse(160, 182, 58, 76, 0, 0, Math.PI * 2);
+          ctx.ellipse(115, 92, 18, 48, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(205, 92, 18, 48, 0.25, 0, Math.PI * 2);
+          break;
       }
     }
 
-    function drawOutline(ctx, type) {
+    function drawOutlineDetails(ctx, id) {
       ctx.save();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#2b241c';
-      ctx.lineJoin = 'round';
-      ctx.lineCap = 'round';
-      defineShapePath(ctx, type);
-      ctx.stroke();
-
-      // Detalles internos
-      if (type === 'abeja') {
-        ctx.beginPath();
-        ctx.moveTo(140, 126); ctx.lineTo(140, 224);
-        ctx.moveTo(175, 126); ctx.lineTo(175, 224);
-        ctx.moveTo(210, 138); ctx.lineTo(210, 212);
-        ctx.stroke();
-        // Ojo
-        ctx.fillStyle = '#2b241c';
+      ctx.lineWidth = 4; ctx.strokeStyle = '#2a221a'; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      defineShapePath(ctx, id); ctx.stroke();
+      ctx.fillStyle = '#2a221a';
+      if (id === 'abeja') {
+        ctx.beginPath(); ctx.moveTo(140, 126); ctx.lineTo(140, 224); ctx.moveTo(175, 126); ctx.lineTo(175, 224); ctx.stroke();
         ctx.beginPath(); ctx.arc(106, 164, 5, 0, Math.PI * 2); ctx.fill();
-        // Aguijón
-        ctx.beginPath(); ctx.moveTo(238, 175); ctx.lineTo(260, 175); ctx.stroke();
-      } else if (type === 'avion') {
-        // Ventanillas
-        ctx.fillStyle = '#2b241c';
-        [115, 145, 175, 205].forEach(x => {
-          ctx.beginPath(); ctx.arc(x, 166, 6, 0, Math.PI * 2); ctx.fill();
-        });
-      } else if (type === 'arbol') {
-        // Líneas suaves del tronco
-        ctx.beginPath();
-        ctx.moveTo(150, 205); ctx.lineTo(150, 265);
-        ctx.moveTo(170, 215); ctx.lineTo(170, 270);
-        ctx.stroke();
+      } else if (id === 'oso' || id === 'mono' || id === 'mula') {
+        ctx.beginPath(); ctx.arc(136, 158, 7, 0, Math.PI * 2); ctx.arc(184, 158, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(160, 198, 24, 18, 0, 0, Math.PI * 2); ctx.stroke();
+      } else if (id === 'ojo') {
+        ctx.beginPath(); ctx.arc(160, 160, 38, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(160, 160, 16, 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
     }
 
-    const shapes = ['abeja', 'avion', 'arbol'];
-    const state = {};
-
-    shapes.forEach(type => {
-      const canvas = document.getElementById('canvas-' + type);
-      const ctx = canvas.getContext('2d');
-
-      // Capa oculta solo para pintura (recortada)
-      const paintCanvas = document.createElement('canvas');
-      paintCanvas.width = 320;
-      paintCanvas.height = 320;
-      const paintCtx = paintCanvas.getContext('2d');
-
-      // Capa de referencia para calcular el área total de la figura
-      const maskCanvas = document.createElement('canvas');
-      maskCanvas.width = 320;
-      maskCanvas.height = 320;
-      const maskCtx = maskCanvas.getContext('2d');
-      maskCtx.fillStyle = '#000';
-      defineShapePath(maskCtx, type);
-      maskCtx.fill();
-      const maskData = maskCtx.getImageData(0, 0, 320, 320).data;
-      let totalMaskPixels = 0;
-      for (let i = 3; i < maskData.length; i += 4) {
-        if (maskData[i] > 128) totalMaskPixels++;
-      }
-
-      state[type] = { canvas, ctx, paintCanvas, paintCtx, maskData, totalMaskPixels, drawing: false, celebrated: false, lastX: 0, lastY: 0 };
-
-      function render() {
-        ctx.clearRect(0, 0, 320, 320);
-        ctx.drawImage(paintCanvas, 0, 0);
-        drawOutline(ctx, type);
-      }
-
-      function getCoords(e) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-          x: (e.clientX - rect.left) * (canvas.width / rect.width),
-          y: (e.clientY - rect.top) * (canvas.height / rect.height)
-        };
-      }
-
-      function paintDot(x1, y1, x2, y2) {
-        paintCtx.save();
-        defineShapePath(paintCtx, type);
-        paintCtx.clip(); // ¡CLAVE! Nunca se sale del contorno
-
-        paintCtx.strokeStyle = currentColor;
-        paintCtx.lineWidth = brushSize;
-        paintCtx.lineCap = 'round';
-        paintCtx.lineJoin = 'round';
-        paintCtx.beginPath();
-        paintCtx.moveTo(x1, y1);
-        paintCtx.lineTo(x2, y2);
-        paintCtx.stroke();
-        paintCtx.restore();
-        render();
-      }
-
-      function updateProgress() {
-        const img = paintCtx.getImageData(0, 0, 320, 320).data;
-        let painted = 0;
-        for (let i = 3; i < img.length; i += 4) {
-          if (maskData[i] > 128 && img[i] > 30) painted++;
-        }
-        const pct = Math.min(100, Math.round((painted / totalMaskPixels) * 100));
-        document.getElementById('prog-' + type).style.width = pct + '%';
-
-        if (pct >= 65 && !state[type].celebrated) {
-          state[type].celebrated = true;
-          document.getElementById('card-' + type).classList.add('done');
-          triggerLife(type);
-        }
-      }
-
-      canvas.addEventListener('pointerdown', (e) => {
-        unlockAudio();
-        state[type].drawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const p = getCoords(e);
-        state[type].lastX = p.x;
-        state[type].lastY = p.y;
-        paintDot(p.x, p.y, p.x + 0.1, p.y + 0.1);
+    /* ============== RENDER DE TABS Y LECCIÓN ============== */
+    function renderTabs() {
+      const tabsEl = document.getElementById('lessonTabs');
+      tabsEl.innerHTML = '';
+      Object.keys(CHAPTERS[currentChapter]).forEach(key => {
+        const l = CHAPTERS[currentChapter][key];
+        const btn = document.createElement('button');
+        btn.className = 'lesson-tab' + (key === currentKey ? ' active' : '');
+        btn.dataset.key = key;
+        const doneAll = l.items.every(it => completed[it.id]);
+        btn.innerHTML = `${l.label}<span class="tab-star">${doneAll ? '★' : ''}</span>`;
+        btn.addEventListener('click', () => {
+          unlockAudio();
+          currentKey = key;
+          renderLesson();
+          speakText(l.phrase);
+        });
+        tabsEl.appendChild(btn);
       });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!state[type].drawing) return;
-        const p = getCoords(e);
-        paintDot(state[type].lastX, state[type].lastY, p.x, p.y);
-        state[type].lastX = p.x;
-        state[type].lastY = p.y;
-      });
-
-      canvas.addEventListener('pointerup', () => {
-        if (state[type].drawing) {
-          state[type].drawing = false;
-          updateProgress();
-        }
-      });
-
-      render();
-    });
-
-    function triggerLife(type) {
-      const stage = document.getElementById('stage-' + type);
-      stage.classList.remove('anim-' + type);
-      void stage.offsetWidth; // Reiniciar animación
-      stage.classList.add('anim-' + type);
-
-      if (type === 'abeja') playBeeSound();
-      if (type === 'avion') playPlaneSound();
-      if (type === 'arbol') playTreeSound();
     }
 
-    document.querySelectorAll('[data-play]').forEach(btn => {
-      btn.addEventListener('click', () => triggerLife(btn.dataset.play));
-    });
+    function renderLesson() {
+      const lesson = CHAPTERS[currentChapter][currentKey];
+      document.getElementById('badgeLetter').textContent = lesson.label;
+      document.getElementById('planaTitle').textContent = `Plana de caligrafía — ${lesson.lower} ${lesson.upper}`;
+      document.getElementById('btnModeLower').textContent = `${lesson.lower} minúscula`;
+      document.getElementById('btnModeUpper').textContent = `${lesson.upper} mayúscula`;
+      document.getElementById('btnModeBoth').textContent = `${lesson.lower} ${lesson.upper} combinada`;
 
-    document.querySelectorAll('[data-clear]').forEach(btn => {
+      const strip = document.getElementById('readingStrip');
+      const chips = document.getElementById('syllableChips');
+      if (lesson.reading) {
+        strip.classList.add('visible');
+        chips.innerHTML = '';
+        lesson.reading.forEach(txt => {
+          const b = document.createElement('button');
+          b.className = 'syllable-chip';
+          b.textContent = txt;
+          b.addEventListener('click', () => { unlockAudio(); speakText(txt); });
+          chips.appendChild(b);
+        });
+      } else {
+        strip.classList.remove('visible');
+      }
+
+      document.querySelectorAll('.lesson-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.key === currentKey));
+
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = '';
+      grid.style.gridTemplateColumns = lesson.items.length === 1 ? 'minmax(0, 420px)' : '';
+      grid.style.justifyContent = lesson.items.length === 1 ? 'center' : '';
+
+      lesson.items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card' + (completed[item.id] ? ' done' : '');
+        card.innerHTML = `
+          <span class="card-badge-done">⭐</span>
+          <h3 class="card-title"><span class="hl">${item.first}</span>${item.rest}</h3>
+          <div class="canvas-stage" id="stage-${item.id}"><canvas width="320" height="320"></canvas></div>
+          <div class="progress-wrap"><div class="progress-bar" id="prog-${item.id}" style="width:${completed[item.id] ? 100 : 0}%"></div></div>
+          <div class="card-actions">
+            <button class="btn-gold" data-play>▶ ¡Darle vida!</button>
+            <button class="btn-outline" data-clear>↺ Borrar</button>
+          </div>
+        `;
+        grid.appendChild(card);
+
+        const canvas = card.querySelector('canvas'), ctx = canvas.getContext('2d');
+        const pCanvas = document.createElement('canvas'); pCanvas.width = 320; pCanvas.height = 320;
+        const pCtx2 = pCanvas.getContext('2d');
+        const mCanvas = document.createElement('canvas'); mCanvas.width = 320; mCanvas.height = 320;
+        const mCtx = mCanvas.getContext('2d');
+        mCtx.fillStyle = '#000'; defineShapePath(mCtx, item.id); mCtx.fill();
+        const mData = mCtx.getImageData(0, 0, 320, 320).data;
+        let totalPx = 0; for (let i = 3; i < mData.length; i += 4) if (mData[i] > 128) totalPx++;
+
+        let drawing = false, lastX = 0, lastY = 0;
+        function redraw() { ctx.clearRect(0, 0, 320, 320); ctx.drawImage(pCanvas, 0, 0); drawOutlineDetails(ctx, item.id); }
+        function getPos(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (320 / r.width), y: (e.clientY - r.top) * (320 / r.height) }; }
+        function stroke(x1, y1, x2, y2) {
+          pCtx2.save(); defineShapePath(pCtx2, item.id); pCtx2.clip();
+          pCtx2.strokeStyle = currentColor; pCtx2.lineWidth = brushSize; pCtx2.lineCap = 'round'; pCtx2.lineJoin = 'round';
+          pCtx2.beginPath(); pCtx2.moveTo(x1, y1); pCtx2.lineTo(x2, y2); pCtx2.stroke();
+          pCtx2.restore(); redraw();
+        }
+        function celebrate() {
+          const st = document.getElementById(`stage-${item.id}`);
+          st.classList.remove(item.anim); void st.offsetWidth; st.classList.add(item.anim);
+          playFx(item.sound, item.speak);
+        }
+        function check() {
+          const img = pCtx2.getImageData(0, 0, 320, 320).data;
+          let fill = 0; for (let i = 3; i < img.length; i += 4) if (mData[i] > 128 && img[i] > 30) fill++;
+          const pct = totalPx ? Math.min(100, Math.round((fill / totalPx) * 100)) : 0;
+          document.getElementById(`prog-${item.id}`).style.width = `${pct}%`;
+          if (pct >= 65 && !completed[item.id]) {
+            completed[item.id] = true;
+            card.classList.add('done');
+            saveProgress();
+            celebrate();
+          }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => { unlockAudio(); drawing = true; canvas.setPointerCapture(e.pointerId); const p = getPos(e); lastX = p.x; lastY = p.y; stroke(p.x, p.y, p.x + 0.1, p.y + 0.1); });
+        canvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = getPos(e); stroke(lastX, lastY, p.x, p.y); lastX = p.x; lastY = p.y; });
+        canvas.addEventListener('pointerup', () => { if (drawing) { drawing = false; check(); } });
+        card.querySelector('[data-play]').addEventListener('click', celebrate);
+        card.querySelector('[data-clear]').addEventListener('click', () => {
+          pCtx2.clearRect(0, 0, 320, 320);
+          document.getElementById(`prog-${item.id}`).style.width = '0%';
+          redraw();
+        });
+        redraw();
+      });
+
+      drawPlanaBackground();
+      updateGlobalProgress();
+    }
+
+    document.querySelectorAll('.chapter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const type = btn.dataset.clear;
-        const st = state[type];
-        st.paintCtx.clearRect(0, 0, 320, 320);
-        st.celebrated = false;
-        document.getElementById('prog-' + type).style.width = '0%';
-        document.getElementById('card-' + type).classList.remove('done');
-        st.ctx.clearRect(0, 0, 320, 320);
-        drawOutline(st.ctx, type);
+        unlockAudio();
+        document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentChapter = btn.dataset.chapter;
+        currentKey = Object.keys(CHAPTERS[currentChapter])[0];
+        renderTabs();
+        renderLesson();
       });
     });
+
+    document.getElementById('btnSoundLetter').addEventListener('click', () => { unlockAudio(); speakText(CHAPTERS[currentChapter][currentKey].phrase); });
+    document.getElementById('btnResetProgress').addEventListener('click', () => {
+      if (confirm('¿Reiniciar todas las estrellitas de progreso?')) {
+        completed = {}; saveProgress(); renderTabs(); renderLesson();
+      }
+    });
+
+    /* ============== PALETA ============== */
+    const COLORS = ['#e6b800', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#8e5a2b', '#2c3e50'];
+    const paletteEl = document.getElementById('palette');
+    COLORS.forEach((hex, idx) => {
+      const b = document.createElement('button');
+      b.className = 'swatch' + (idx === 0 ? ' active' : '');
+      b.style.background = hex;
+      b.addEventListener('click', () => { unlockAudio(); document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active')); b.classList.add('active'); currentColor = hex; });
+      paletteEl.appendChild(b);
+    });
+    document.getElementById('brushSize').addEventListener('input', (e) => brushSize = parseInt(e.target.value, 10));
 
     /* ============== PLANA DE CALIGRAFÍA ============== */
-    const planaCanvas = document.getElementById('planaCanvas');
-    const pCtx = planaCanvas.getContext('2d');
-    let planaMode = 'both';
-    let pDrawing = false;
-    let pLast = { x: 0, y: 0 };
-
-    function resizePlana() {
-      const rect = planaCanvas.parentElement.getBoundingClientRect();
-      planaCanvas.width = rect.width;
-      planaCanvas.height = rect.height;
-      drawPlanaBackground();
-    }
-
+    const planaCanvas = document.getElementById('planaCanvas'), pCtx = planaCanvas.getContext('2d');
+    let pDrawing = false, pLast = { x: 0, y: 0 };
+    function resizePlana() { const r = planaCanvas.parentElement.getBoundingClientRect(); planaCanvas.width = r.width; planaCanvas.height = r.height; drawPlanaBackground(); }
     function drawPlanaBackground() {
-      const w = planaCanvas.width;
-      const h = planaCanvas.height;
+      const w = planaCanvas.width, h = planaCanvas.height;
       pCtx.clearRect(0, 0, w, h);
+      const y1 = h * 0.25, y2 = h * 0.50, y3 = h * 0.75;
+      pCtx.lineWidth = 2; pCtx.strokeStyle = '#9db4c0';
+      pCtx.beginPath(); pCtx.moveTo(0, y1); pCtx.lineTo(w, y1); pCtx.moveTo(0, y3); pCtx.lineTo(w, y3); pCtx.stroke();
+      pCtx.setLineDash([8, 8]); pCtx.strokeStyle = '#c0392b';
+      pCtx.beginPath(); pCtx.moveTo(0, y2); pCtx.lineTo(w, y2); pCtx.stroke(); pCtx.setLineDash([]);
 
-      // Renglón ferrocarril
-      const y1 = h * 0.25;
-      const y2 = h * 0.50;
-      const y3 = h * 0.75;
-
-      pCtx.lineWidth = 2;
-      pCtx.strokeStyle = '#9db4c0';
-      pCtx.beginPath();
-      pCtx.moveTo(0, y1); pCtx.lineTo(w, y1);
-      pCtx.moveTo(0, y3); pCtx.lineTo(w, y3);
-      pCtx.stroke();
-
-      pCtx.setLineDash([8, 8]);
-      pCtx.strokeStyle = '#c0392b';
-      pCtx.beginPath();
-      pCtx.moveTo(0, y2); pCtx.lineTo(w, y2);
-      pCtx.stroke();
-      pCtx.setLineDash([]);
-
-      // Guías punteadas
-      const step = Math.max(90, w / 8);
-      pCtx.font = `italic bold ${Math.round(h * 0.42)}px Georgia, serif`;
+      const lesson = CHAPTERS[currentChapter][currentKey];
+      const step = Math.max(lesson.lower.length > 1 ? 150 : 90, w / (lesson.lower.length > 1 ? 5 : 8));
+      pCtx.font = `italic bold ${Math.round(h * (lesson.lower.length > 1 ? 0.34 : 0.42))}px Georgia, serif`;
       pCtx.fillStyle = 'rgba(130, 120, 105, 0.24)';
-      pCtx.textBaseline = 'alphabetic';
-
-      for (let x = 28, i = 0; x < w - 40; x += step, i++) {
-        let glyph = 'a';
-        if (planaMode === 'upper') glyph = 'A';
-        if (planaMode === 'both') glyph = (i % 2 === 0) ? 'a' : 'A';
-        pCtx.fillText(glyph, x, y3 - 6);
+      for (let x = 28, i = 0; x < w - 50; x += step, i++) {
+        const g = planaMode === 'upper' ? lesson.upper : planaMode === 'lower' ? lesson.lower : (i % 2 === 0 ? lesson.lower : lesson.upper);
+        pCtx.fillText(g, x, y3 - 6);
       }
     }
-
-    function getPlanaCoords(e) {
-      const rect = planaCanvas.getBoundingClientRect();
-      return {
-        x: (e.clientX - rect.left) * (planaCanvas.width / rect.width),
-        y: (e.clientY - rect.top) * (planaCanvas.height / rect.height)
-      };
-    }
-
-    planaCanvas.addEventListener('pointerdown', (e) => {
-      unlockAudio();
-      pDrawing = true;
-      planaCanvas.setPointerCapture(e.pointerId);
-      pLast = getPlanaCoords(e);
-    });
-
+    planaCanvas.addEventListener('pointerdown', (e) => { unlockAudio(); pDrawing = true; planaCanvas.setPointerCapture(e.pointerId); const r = planaCanvas.getBoundingClientRect(); pLast = { x: (e.clientX - r.left) * (planaCanvas.width / r.width), y: (e.clientY - r.top) * (planaCanvas.height / r.height) }; });
     planaCanvas.addEventListener('pointermove', (e) => {
       if (!pDrawing) return;
-      const p = getPlanaCoords(e);
-      pCtx.strokeStyle = '#2b241c';
-      pCtx.lineWidth = e.pressure ? Math.max(3, e.pressure * 10) : 5;
-      pCtx.lineCap = 'round';
-      pCtx.lineJoin = 'round';
-      pCtx.beginPath();
-      pCtx.moveTo(pLast.x, pLast.y);
-      pCtx.lineTo(p.x, p.y);
-      pCtx.stroke();
-      pLast = p;
+      const r = planaCanvas.getBoundingClientRect(), p = { x: (e.clientX - r.left) * (planaCanvas.width / r.width), y: (e.clientY - r.top) * (planaCanvas.height / r.height) };
+      pCtx.strokeStyle = '#2a221a'; pCtx.lineWidth = e.pressure ? Math.max(3, e.pressure * 10) : 5; pCtx.lineCap = 'round'; pCtx.lineJoin = 'round';
+      pCtx.beginPath(); pCtx.moveTo(pLast.x, pLast.y); pCtx.lineTo(p.x, p.y); pCtx.stroke(); pLast = p;
     });
-
-    planaCanvas.addEventListener('pointerup', () => { pDrawing = false; });
-
-    document.querySelectorAll('[data-mode]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        planaMode = btn.dataset.mode;
-        drawPlanaBackground();
-      });
-    });
-
+    planaCanvas.addEventListener('pointerup', () => pDrawing = false);
+    document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { planaMode = b.dataset.mode; drawPlanaBackground(); }));
     document.getElementById('btnClearPlana').addEventListener('click', drawPlanaBackground);
     window.addEventListener('resize', resizePlana);
+
     resizePlana();
+    renderTabs();
+    renderLesson();
   </script>
 </body>
 </html>
