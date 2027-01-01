@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>La Alegría de Leer Interactiva — Cartilla Completa</title>
+  <title>La Alegría de Leer Interactiva — Flipbook 3D</title>
   <style>
     :root {
-      --bg: #f3ebda;
+      --bg: #1e2d24;
       --paper: #fffdf7;
+      --paper-edge: #efe6d5;
       --ink: #2a221a;
       --green: #026937;
+      --green-dark: #014b27;
       --gold: #c99220;
       --red: #b03025;
       --border: #cbb793;
-      --shadow: 0 10px 28px rgba(42, 34, 26, 0.09);
+      --shadow: 0 22px 55px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -21,255 +23,434 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #274434 0%, #14221a 100%);
       color: var(--ink);
       font-family: "Georgia", "Times New Roman", serif;
-      min-height: 100vh;
-    }
-
-    /* PORTADA ANIMADA */
-    #coverScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: radial-gradient(circle at top, #214a36 0%, #0d2017 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(10px, 2vw, 24px);
-      gap: 14px;
-      transition: opacity 0.45s ease;
     }
 
-    .cover-frame {
+    /* ============ BARRA SUPERIOR ============ */
+    .topbar {
+      width: min(98vw, 1560px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      color: #fffdf7;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1rem, 2.2vw, 1.65rem);
+      color: #fffdf7;
+      letter-spacing: 0.4px;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 253, 247, 0.14);
+      border: 1.5px solid var(--gold);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.8rem, 1.1vw, 0.96rem);
+      font-weight: 700;
+      color: #fffdf7;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: clamp(7px, 0.9vw, 11px) clamp(12px, 1.5vw, 18px);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: clamp(0.82rem, 1.08vw, 1rem);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-light { background: #fffdf7; color: var(--ink); border: 1.5px solid var(--border); }
+
+    /* ============ ESCENARIO 3D DEL FLIPBOOK ============ */
+    .stage {
+      width: min(98vw, 1560px);
+      min-height: clamp(540px, 76vh, 880px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2400px;
+      padding: 6px;
+    }
+
+    .book {
       position: relative;
-      width: min(92vw, 520px);
-      aspect-ratio: 2 / 3;
-      max-height: 78vh;
-      border-radius: 14px;
+      width: 100%;
+      min-height: clamp(520px, 74vh, 840px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--paper);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      border: 6px solid #4a3723;
       overflow: hidden;
-      border: 4px solid var(--gold);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-      background: #142a1f;
+      transform-style: preserve-3d;
     }
 
-    #coverCanvas {
+    /* Lomo central en doble página */
+    .book::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 28px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, rgba(0,0,0,0.16), rgba(0,0,0,0.03) 45%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.03) 55%, rgba(0,0,0,0.14));
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .book.single-cover {
+      grid-template-columns: 1fr;
+      max-width: min(94vw, 600px);
+    }
+    .book.single-cover::after { display: none; }
+
+    /* Hoja que gira en 3D */
+    .flip-sheet {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      right: 0;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      z-index: 40;
+      pointer-events: none;
+      display: none;
+    }
+    .flip-sheet.animating-next {
+      display: block;
+      animation: flipNext 0.72s cubic-bezier(0.64, 0.04, 0.35, 1) forwards;
+    }
+    .flip-sheet.animating-prev {
+      display: block;
+      left: 0;
+      right: auto;
+      transform-origin: right center;
+      animation: flipPrev 0.72s cubic-bezier(0.64, 0.04, 0.35, 1) forwards;
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      background: linear-gradient(90deg, var(--paper-edge), var(--paper) 12%, var(--paper) 88%, var(--paper-edge));
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.08);
+    }
+    .flip-back { transform: rotateY(180deg); }
+
+    @keyframes flipNext {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(-180deg); }
+    }
+    @keyframes flipPrev {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(180deg); }
+    }
+
+    /* ============ PÁGINAS ============ */
+    .page {
+      padding: clamp(14px, 2vw, 28px);
+      background: linear-gradient(180deg, #fffdf7 0%, #f8f1e3 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .page-left { border-right: 1px solid var(--border); }
+
+    /* Portada con Video */
+    .cover-page {
+      padding: 0;
+      background: #0f2419;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: clamp(500px, 72vh, 820px);
+    }
+
+    #coverVideo {
       width: 100%;
       height: 100%;
+      max-height: clamp(500px, 74vh, 830px);
+      object-fit: cover;
       display: block;
     }
 
-    .cover-actions {
+    .cover-overlay {
+      position: absolute;
+      inset: auto 0 22px 0;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
       gap: 10px;
-      justify-content: center;
+      padding: 0 14px;
     }
 
     #btnOpenBook {
       background: var(--gold);
       color: #fff;
-      border: 2px solid #fffdf7;
+      border: 3px solid #fffdf7;
       border-radius: 99px;
-      padding: 12px 30px;
+      padding: clamp(12px, 1.5vw, 16px) clamp(24px, 3vw, 38px);
       font-family: "Georgia", serif;
-      font-size: clamp(1rem, 2.2vw, 1.35rem);
+      font-size: clamp(1rem, 2vw, 1.45rem);
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
     }
 
-    /* CONTENEDOR PRINCIPAL */
-    .app-container {
-      width: 100%;
-      max-width: 1650px;
-      margin: 0 auto;
-      padding: clamp(10px, 2vw, 26px);
+    /* Encabezado interno de página */
+    .lesson-head {
       display: flex;
-      flex-direction: column;
-      gap: clamp(12px, 1.6vw, 20px);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px double var(--border);
+      padding-bottom: 10px;
     }
 
-    header {
-      background: var(--paper);
-      border: 3px double var(--border);
-      border-radius: 14px;
-      padding: clamp(12px, 2vw, 22px) clamp(16px, 3vw, 28px);
-      box-shadow: var(--shadow);
+    .lesson-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      width: clamp(48px, 5vw, 70px);
+      height: clamp(48px, 5vw, 70px);
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      border: 3px solid var(--gold);
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.3rem, 2.4vw, 2.1rem);
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .lesson-head h2 {
+      margin: 0;
+      font-size: clamp(1.1rem, 2vw, 1.75rem);
+      color: var(--green);
+    }
+
+    .lesson-head p {
+      margin: 2px 0 0;
+      font-family: system-ui, sans-serif;
+      font-size: clamp(0.8rem, 1.05vw, 0.96rem);
+      color: #5b4f3f;
+    }
+
+    /* Paleta compacta */
+    .palette-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
     }
 
-    .title-group { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); }
-
-    .letter-badge {
-      width: clamp(60px, 6.8vw, 96px);
-      height: clamp(60px, 6.8vw, 96px);
+    .swatches { display: flex; flex-wrap: wrap; gap: 7px; }
+    .swatch {
+      width: clamp(24px, 2.3vw, 34px);
+      height: clamp(24px, 2.3vw, 34px);
       border-radius: 50%;
-      background: var(--green);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: clamp(1.7rem, 3.3vw, 2.9rem);
-      font-weight: bold;
-      border: 4px solid var(--gold);
-      flex-shrink: 0;
+      border: 2.5px solid transparent;
+      cursor: pointer;
     }
+    .swatch.active { border-color: var(--ink); transform: scale(1.14); }
 
-    .title-text h1 { margin: 0; font-size: clamp(1.2rem, 2.5vw, 2.15rem); color: var(--green); }
-    .title-text p { margin: 4px 0 0; font-size: clamp(0.84rem, 1.25vw, 1.1rem); color: #5a4e3e; font-family: system-ui, sans-serif; }
-
-    .header-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-
-    .progress-pill {
-      background: #f5ebd6;
-      border: 2px solid var(--gold);
-      border-radius: 99px;
-      padding: 8px 14px;
-      font-family: system-ui, sans-serif;
-      font-size: clamp(0.82rem, 1.1vw, 0.98rem);
-      font-weight: 700;
+    /* Zona de coloreado */
+    .color-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: center;
     }
+    .color-card.done { border-color: var(--green); }
 
-    .chapter-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); }
-    .chapter-btn {
-      background: var(--paper); border: 2px solid var(--border); border-radius: 12px;
-      padding: clamp(10px, 1.2vw, 14px); font-family: "Georgia", serif;
-      font-size: clamp(0.95rem, 1.45vw, 1.25rem); font-weight: bold; cursor: pointer;
+    .word-title {
+      font-size: clamp(1.35rem, 2.6vw, 2.2rem);
+      margin: 0;
     }
-    .chapter-btn.active { background: var(--ink); color: #fff; border-color: var(--gold); }
+    .word-title .hl { color: var(--red); font-weight: bold; }
 
-    .lesson-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); }
-    .lesson-tab {
-      background: var(--paper); border: 2px solid var(--border); border-radius: 12px;
-      padding: clamp(8px, 1.1vw, 13px) 6px; font-family: "Georgia", serif;
-      font-size: clamp(1rem, 1.9vw, 1.55rem); font-weight: bold; cursor: pointer;
+    .canvas-stage {
+      width: min(100%, 360px);
+      aspect-ratio: 1 / 1;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+      touch-action: none;
     }
-    .lesson-tab.active { background: var(--green); color: #fff; border-color: var(--gold); transform: translateY(-2px); }
-    .tab-star { font-size: 0.75em; margin-left: 4px; color: var(--gold); }
-
-    .btn-primary { background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 10px 18px; font-weight: 600; font-family: system-ui, sans-serif; cursor: pointer; }
-    .btn-gold { background: var(--gold); color: #fff; border: none; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-family: system-ui, sans-serif; cursor: pointer; }
-    .btn-outline { background: #fff; color: var(--ink); border: 2px solid var(--border); border-radius: 9px; padding: 7px 13px; font-weight: 600; font-family: system-ui, sans-serif; cursor: pointer; }
-
-    .reading-strip { background: var(--paper); border: 2px dashed var(--gold); border-radius: 12px; padding: 14px; display: none; flex-direction: column; align-items: center; gap: 10px; }
-    .reading-strip.visible { display: flex; }
-    .syllable-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .syllable-chip { background: #fbf4e4; border: 2px solid var(--border); border-radius: 10px; padding: 8px 18px; font-size: clamp(1.1rem, 2vw, 1.65rem); font-weight: bold; color: var(--green); cursor: pointer; }
-
-    .toolbar { background: var(--paper); border: 2px solid var(--border); border-radius: 14px; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .palette { display: flex; flex-wrap: wrap; gap: 10px; }
-    .swatch { width: clamp(30px, 3vw, 44px); height: clamp(30px, 3vw, 44px); border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
-    .swatch.active { border-color: var(--ink); transform: scale(1.12); }
-    .size-control { display: flex; align-items: center; gap: 10px; font-family: system-ui, sans-serif; font-weight: 600; }
-
-    .cards-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 22px); }
-    @media (max-width: 960px) { .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .cards-grid { grid-template-columns: 1fr; } }
-
-    .card { background: var(--paper); border: 2px solid var(--border); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative; }
-    .card.done { border-color: var(--green); }
-    .card-badge-done { position: absolute; top: 10px; right: 12px; font-size: 1.35rem; display: none; }
-    .card.done .card-badge-done { display: block; }
-    .card-title { font-size: clamp(1.15rem, 1.8vw, 1.65rem); margin: 0; }
-    .card-title span.hl { color: var(--red); font-weight: bold; }
-
-    .canvas-stage { width: 100%; aspect-ratio: 1 / 1; max-width: 320px; background: #fff; border: 2px dashed var(--border); border-radius: 12px; overflow: hidden; touch-action: none; }
     .canvas-stage canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 
-    @keyframes bounceJoy { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-10px) scale(1.04); } 65% { transform: translateY(-3px) scale(0.98); } }
-    @keyframes wobbleJoy { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+    @keyframes bounceJoy { 0%,100%{transform:translateY(0) scale(1)} 40%{transform:translateY(-10px) scale(1.04)} 70%{transform:translateY(-3px)} }
+    @keyframes wobbleJoy { 0%,100%{transform:rotate(0deg)} 25%{transform:rotate(-5deg)} 75%{transform:rotate(5deg)} }
     .anim-bounce { animation: bounceJoy 0.65s ease-in-out 3; }
     .anim-wobble { animation: wobbleJoy 0.55s ease-in-out 4; }
 
     .progress-wrap { width: 100%; height: 11px; background: #e9dec8; border-radius: 99px; overflow: hidden; }
     .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--green)); transition: width 0.2s ease; }
-    .card-actions { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    .plana-section { background: var(--paper); border: 3px double var(--border); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
-    .plana-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .plana-header h2 { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.65rem); color: var(--green); }
-    .plana-controls { display: flex; flex-wrap: wrap; gap: 8px; }
-    .plana-canvas-wrap { width: 100%; height: clamp(165px, 24vw, 265px); border: 2px solid var(--border); border-radius: 10px; overflow: hidden; background: #fffdf9; touch-action: none; }
-    #planaCanvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
-    .footer-note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-family: system-ui, sans-serif; font-size: 0.9rem; color: #6b5e4c; }
+    /* Tira de lectura silábica */
+    .reading-strip {
+      background: #fbf4e4;
+      border: 2px dashed var(--gold);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .chip {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: clamp(1rem, 1.7vw, 1.35rem);
+      font-weight: bold;
+      color: var(--green);
+      cursor: pointer;
+    }
+
+    /* Renglón ferrocarril */
+    .plana-wrap {
+      width: 100%;
+      flex: 1;
+      min-height: clamp(190px, 28vh, 300px);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fffdf9;
+      overflow: hidden;
+      touch-action: none;
+    }
+    .plana-wrap canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: system-ui, sans-serif;
+      font-size: clamp(0.78rem, 1vw, 0.92rem);
+      color: #6b5e4c;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    /* ============ NAVEGACIÓN INFERIOR ============ */
+    .nav-bar {
+      width: min(98vw, 1560px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+    }
+
+    /* MODO RESPONSIVE (Celular / Tablet vertical) */
+    @media (max-width: 900px) {
+      .book { grid-template-columns: 1fr; }
+      .book::after { display: none; }
+      .page-left { border-right: none; border-bottom: 2px dashed var(--border); }
+      .flip-sheet { width: 100%; }
+    }
   </style>
 </head>
 <body>
-  <div id="coverScreen">
-    <div class="cover-frame">
-      <canvas id="coverCanvas" width="640" height="960"></canvas>
+  <div class="topbar">
+    <div class="brand">
+      <h1>La Alegría de Leer Interactiva — Flipbook 3D</h1>
     </div>
-    <div class="cover-actions">
-      <button id="btnOpenBook" type="button">📖 Abrir la cartilla</button>
+    <div class="topbar-controls">
+      <div class="pill" id="globalProgress">⭐ 0 / 20 completadas</div>
+      <button class="btn btn-light" id="btnGoCover" type="button">📕 Portada</button>
+      <button class="btn btn-gold" id="btnReset" type="button">↺ Reiniciar</button>
     </div>
   </div>
 
-  <div class="app-container">
-    <header>
-      <div class="title-group">
-        <div class="letter-badge" id="badgeLetter">a A</div>
-        <div class="title-text">
-          <h1>La Alegría de Leer Interactiva</h1>
-          <p id="subtitleText">Edición ideovisual digital · Inspirada en la cartilla clásica de 1932</p>
-        </div>
+  <div class="stage">
+    <div class="book single-cover" id="book">
+      <!-- Hoja física para animación 3D -->
+      <div class="flip-sheet" id="flipSheet">
+        <div class="flip-face"></div>
+        <div class="flip-face flip-back"></div>
       </div>
-      <div class="header-right">
-        <div class="progress-pill" id="globalProgress">⭐ 0 / 20 completadas</div>
-        <button class="btn-outline" id="btnShowCover" type="button">📕 Portada</button>
-        <button class="btn-primary" id="btnSoundLetter" type="button">🔊 Escuchar lección</button>
-      </div>
-    </header>
 
-    <div class="chapter-bar">
-      <button class="chapter-btn active" data-chapter="vocales" type="button">I. Las Vocales (a · e · i · o · u)</button>
-      <button class="chapter-btn" data-chapter="silabas" type="button">II. Sílabas directas (ma · me · mi · mo · mu)</button>
+      <!-- Contenido dinámico (Portada o Pliego doble) -->
+      <div id="pageMount" style="display:contents;"></div>
     </div>
+  </div>
 
-    <nav class="lesson-tabs" id="lessonTabs"></nav>
-
-    <div class="reading-strip" id="readingStrip">
-      <div style="color:#5a4e3e;">Toca cada sílaba o frase para escucharla:</div>
-      <div class="syllable-chips" id="syllableChips"></div>
-    </div>
-
-    <div class="toolbar">
-      <div class="palette" id="palette"></div>
-      <div class="size-control">
-        <label for="brushSize">Grosor:</label>
-        <input type="range" id="brushSize" min="10" max="42" value="22" />
-      </div>
-    </div>
-
-    <div class="cards-grid" id="cardsGrid"></div>
-
-    <section class="plana-section">
-      <div class="plana-header">
-        <h2 id="planaTitle">Plana de caligrafía — a A</h2>
-        <div class="plana-controls">
-          <button class="btn-outline" data-mode="lower" id="btnModeLower" type="button">minúscula</button>
-          <button class="btn-outline" data-mode="upper" id="btnModeUpper" type="button">mayúscula</button>
-          <button class="btn-outline" data-mode="both" id="btnModeBoth" type="button">combinada</button>
-          <button class="btn-outline" id="btnClearPlana" type="button">↺ Limpiar plana</button>
-        </div>
-      </div>
-      <div class="plana-canvas-wrap"><canvas id="planaCanvas"></canvas></div>
-      <div class="footer-note">
-        <span id="audioStatus">El progreso se guarda automáticamente en este dispositivo.</span>
-        <button class="btn-outline" id="btnResetProgress" type="button">🗑 Reiniciar progreso</button>
-      </div>
-    </section>
+  <div class="nav-bar">
+    <button class="btn btn-light" id="btnPrev" type="button">◀ Página anterior</button>
+    <div class="pill" id="pageIndicator">Portada</div>
+    <button class="btn btn-gold" id="btnNext" type="button">Siguiente página ▶</button>
   </div>
 
   <script>
-    const STORAGE_KEY = 'alegria_de_leer_progreso_v1';
+    const STORAGE_KEY = 'alegria_de_leer_flipbook_v1';
     let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    function saveProgress() { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); updateGlobalProgress(); }
+    let currentColor = '#e6b800';
+    let brushSize = 22;
+    let planaMode = 'both';
+    let spreadIndex = 0; // 0 = Portada (Video), 1..N = Pliegos dobles
+    let isFlipping = false;
 
+    const COLORS = ['#e6b800', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#8e5a2b', '#2c3e50'];
+
+    /* ============== AUDIO ROBUSTO ============== */
     let audioCtx = null;
     function unlockAudio() {
       if (!audioCtx) {
@@ -286,6 +467,20 @@
         window.speechSynthesis.speak(u);
       }
     }
+    function playFlipSound() {
+      unlockAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const len = Math.floor(audioCtx.sampleRate * 0.22);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = audioCtx.createBufferSource(); src.buffer = buf;
+      const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1400;
+      const gain = audioCtx.createGain(); gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      src.connect(flt); flt.connect(gain); gain.connect(audioCtx.destination);
+      src.start(now);
+    }
     function playFx(kind, speakStr) {
       unlockAudio();
       if (audioCtx) {
@@ -293,207 +488,61 @@
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.type = (kind === 'buzz' || kind === 'growl') ? 'sawtooth' : 'sine';
         osc.frequency.setValueAtTime(kind === 'buzz' ? 145 : 440, now);
-        osc.frequency.exponentialRampToValueAtTime(kind === 'buzz' ? 180 : 660, now + 0.35);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.08);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+        osc.frequency.exponentialRampToValueAtTime(kind === 'buzz' ? 185 : 660, now + 0.35);
+        gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.16, now + 0.08); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.8);
+        osc.start(now); osc.stop(now + 0.75);
       }
       setTimeout(() => speakText(speakStr), 220);
     }
 
-    /* ============== PORTADA ANIMADA ============== */
-    const coverScreen = document.getElementById('coverScreen');
-    const coverCanvas = document.getElementById('coverCanvas');
-    const coverCtx = coverCanvas.getContext('2d');
-    let coverRaf = null;
-    let coverLoaded = false;
-
-    function drawCoverFallback(msg) {
-      coverCtx.fillStyle = '#142a1f';
-      coverCtx.fillRect(0, 0, coverCanvas.width, coverCanvas.height);
-      coverCtx.strokeStyle = '#c99220';
-      coverCtx.lineWidth = 8;
-      coverCtx.strokeRect(24, 24, coverCanvas.width - 48, coverCanvas.height - 48);
-      coverCtx.fillStyle = '#fffdf7';
-      coverCtx.font = 'bold 34px Georgia, serif';
-      coverCtx.textAlign = 'center';
-      coverCtx.fillText('ALEGRÍA DE LEER', coverCanvas.width / 2, 260);
-      coverCtx.font = '22px Georgia, serif';
-      coverCtx.fillText(msg || 'Sube portada.jpg al repositorio', coverCanvas.width / 2, 340);
-    }
-
-    function startCoverAnimation(img) {
-      const w = img.naturalWidth || 640;
-      const h = img.naturalHeight || 960;
-      coverCanvas.width = w;
-      coverCanvas.height = h;
-      coverLoaded = true;
-
-      // Lienzo base fuera de pantalla para evitar arrastres o halos
-      const baseCanvas = document.createElement('canvas');
-      baseCanvas.width = w;
-      baseCanvas.height = h;
-      const baseCtx = baseCanvas.getContext('2d');
-      baseCtx.drawImage(img, 0, 0, w, h);
-
-      const headerEnd = Math.floor(h * 0.20);
-      const flagTop = Math.floor(h * 0.20);
-      const flagBottom = Math.floor(h * 0.52);
-      const kidsTop = Math.floor(h * 0.50);
-      const kidsBottom = Math.floor(h * 0.86);
-
-      let t = 0;
-
-      function frame() {
-        coverCtx.clearRect(0, 0, w, h);
-
-        // 1. Fondo completo base
-        coverCtx.drawImage(baseCanvas, 0, 0, w, h);
-
-        // 2. Banderas ondeando (onda horizontal + ripple vertical + luz de brisa)
-        const stripH = 3;
-        for (let y = flagTop; y < flagBottom; y += stripH) {
-          const ny = (y - flagTop) / Math.max(1, flagBottom - flagTop);
-          const envelope = Math.sin(ny * Math.PI);
-          const waveX = Math.sin(t * 3.1 - ny * 7.5) * 11 * envelope;
-          const waveY = Math.cos(t * 2.4 - ny * 5.0) * 2.5 * envelope;
-
-          coverCtx.drawImage(
-            baseCanvas,
-            0, y, w, stripH,
-            waveX, y + waveY, w, stripH
-          );
-
-          const shade = Math.sin(t * 3.1 - ny * 7.5) * 0.08 * envelope;
-          if (Math.abs(shade) > 0.01) {
-            coverCtx.fillStyle = shade > 0
-              ? `rgba(255, 250, 220, ${shade})`
-              : `rgba(20, 35, 45, ${-shade})`;
-            coverCtx.fillRect(0, y, w, stripH);
-          }
-        }
-
-        // 3. Personajes moviéndose junto con las banderas (marcha escalonada + brisa)
-        const kidsH = kidsBottom - kidsTop;
-        const colW = 16;
-        for (let x = 0; x < w; x += colW) {
-          const nx = x / Math.max(1, w);
-          // Desfase de brisa de izquierda a derecha (como el viento que entra por las banderas)
-          const breezePhase = t * 2.9 - nx * 3.2;
-          const groupBounce = Math.abs(Math.sin(t * 2.6 + nx * 2.1)) * -6.5;
-          const swayX = Math.sin(breezePhase) * 6.5;
-          const tilt = Math.sin(t * 2.2 + nx * 1.4) * 0.018;
-
-          coverCtx.save();
-          // Anclar cerca de la base de los personajes para que no floten desconectados
-          const anchorX = x + colW * 0.5;
-          const anchorY = kidsBottom;
-          coverCtx.translate(anchorX + swayX, anchorY + groupBounce);
-          coverCtx.rotate(tilt);
-          coverCtx.drawImage(
-            baseCanvas,
-            x, kidsTop, colW, kidsH,
-            -colW * 0.5, -kidsH, colW, kidsH
-          );
-          coverCtx.restore();
-        }
-
-        // 4. Reestampar encabezado y pie para mantener la tipografía nítida
-        coverCtx.drawImage(baseCanvas, 0, 0, w, headerEnd, 0, 0, w, headerEnd);
-        coverCtx.drawImage(baseCanvas, 0, kidsBottom, w, h - kidsBottom, 0, kidsBottom, w, h - kidsBottom);
-
-        t += 0.04;
-        coverRaf = requestAnimationFrame(frame);
-      }
-
-      if (coverRaf) cancelAnimationFrame(coverRaf);
-      frame();
-    }
-
-      if (coverRaf) cancelAnimationFrame(coverRaf);
-      frame();
-    }
-
-    function initCoverImage() {
-      const img = new Image();
-      const sources = [];
-      if (window.__COVER_IMAGE__) sources.push(window.__COVER_IMAGE__);
-      sources.push('portada.jpg', '1000300108.jpg');
-
-      let idx = 0;
-      function tryNext() {
-        if (idx >= sources.length) {
-          drawCoverFallback('No se encontró portada.jpg en el repo');
-          return;
-        }
-        img.src = sources[idx++];
-      }
-
-      img.onload = () => startCoverAnimation(img);
-      img.onerror = tryNext;
-      drawCoverFallback('Cargando portada...');
-      tryNext();
-    }
-
-    document.getElementById('btnOpenBook').addEventListener('click', () => {
-      unlockAudio();
-      speakText('¡Bienvenidos a La Alegría de Leer! Libro primero.');
-      coverScreen.style.opacity = '0';
-      setTimeout(() => {
-        coverScreen.style.display = 'none';
-        if (coverRaf) cancelAnimationFrame(coverRaf);
-      }, 450);
-    });
-
-    document.getElementById('btnShowCover').addEventListener('click', () => {
-      coverScreen.style.display = 'flex';
-      requestAnimationFrame(() => { coverScreen.style.opacity = '1'; });
-      if (!coverLoaded) initCoverImage();
-      else initCoverImage();
-    });
-
-    /* ============== CONTENIDO ============== */
-    const CHAPTERS = {
-      vocales: {
-        a: { label: 'a A', lower: 'a', upper: 'A', phrase: 'A. A de abeja, avión y árbol.', items: [
-          { id: 'abeja', first: 'A', rest: 'beja', speak: 'Abeja.', anim: 'anim-wobble', sound: 'buzz' },
-          { id: 'avion', first: 'A', rest: 'vión', speak: 'Avión.', anim: 'anim-bounce', sound: 'ping' },
-          { id: 'arbol', first: 'Á', rest: 'rbol', speak: 'Árbol.', anim: 'anim-wobble', sound: 'ping' },
+    /* ============== ESTRUCTURA DE PLIEGOS (VOCALES + SÍLABAS M) ============== */
+    const SPREADS = [
+      // Vocales (15 láminas -> 5 pliegos con selección de figura)
+      { chapter: 'I. Las Vocales', label: 'a A', lower: 'a', upper: 'A', phrase: 'A. A de abeja, avión y árbol.',
+        items: [
+          { id: 'abeja', first: 'A', rest: 'beja', speak: 'Abeja. A de abeja.', anim: 'anim-wobble', sound: 'buzz' },
+          { id: 'avion', first: 'A', rest: 'vión', speak: 'Avión. A de avión.', anim: 'anim-bounce', sound: 'ping' },
+          { id: 'arbol', first: 'Á', rest: 'rbol', speak: 'Árbol. A de árbol.', anim: 'anim-wobble', sound: 'ping' },
         ]},
-        e: { label: 'e E', lower: 'e', upper: 'E', phrase: 'E. E de estrella, escudo y espejo.', items: [
-          { id: 'estrella', first: 'E', rest: 'strella', speak: 'Estrella.', anim: 'anim-bounce', sound: 'ping' },
-          { id: 'escudo', first: 'E', rest: 'scudo', speak: 'Escudo.', anim: 'anim-wobble', sound: 'growl' },
-          { id: 'espejo', first: 'E', rest: 'spejo', speak: 'Espejo.', anim: 'anim-bounce', sound: 'ping' },
+      { chapter: 'I. Las Vocales', label: 'e E', lower: 'e', upper: 'E', phrase: 'E. E de estrella, escudo y espejo.',
+        items: [
+          { id: 'estrella', first: 'E', rest: 'strella', speak: 'Estrella. E de estrella.', anim: 'anim-bounce', sound: 'ping' },
+          { id: 'escudo', first: 'E', rest: 'scudo', speak: 'Escudo. E de escudo.', anim: 'anim-wobble', sound: 'growl' },
+          { id: 'espejo', first: 'E', rest: 'spejo', speak: 'Espejo. E de espejo.', anim: 'anim-bounce', sound: 'ping' },
         ]},
-        i: { label: 'i I', lower: 'i', upper: 'I', phrase: 'I. I de isla, imán e iglesia.', items: [
-          { id: 'isla', first: 'I', rest: 'sla', speak: 'Isla.', anim: 'anim-wobble', sound: 'ping' },
-          { id: 'iman', first: 'I', rest: 'mán', speak: 'Imán.', anim: 'anim-bounce', sound: 'ping' },
-          { id: 'iglesia', first: 'I', rest: 'glesia', speak: 'Iglesia.', anim: 'anim-wobble', sound: 'ping' },
+      { chapter: 'I. Las Vocales', label: 'i I', lower: 'i', upper: 'I', phrase: 'I. I de isla, imán e iglesia.',
+        items: [
+          { id: 'isla', first: 'I', rest: 'sla', speak: 'Isla. I de isla.', anim: 'anim-wobble', sound: 'ping' },
+          { id: 'iman', first: 'I', rest: 'mán', speak: 'Imán. I de imán.', anim: 'anim-bounce', sound: 'ping' },
+          { id: 'iglesia', first: 'I', rest: 'glesia', speak: 'Iglesia. I de iglesia.', anim: 'anim-wobble', sound: 'ping' },
         ]},
-        o: { label: 'o O', lower: 'o', upper: 'O', phrase: 'O. O de oso, ojo y olla.', items: [
-          { id: 'oso', first: 'O', rest: 'so', speak: 'Oso.', anim: 'anim-wobble', sound: 'growl' },
-          { id: 'ojo', first: 'O', rest: 'jo', speak: 'Ojo.', anim: 'anim-bounce', sound: 'ping' },
-          { id: 'olla', first: 'O', rest: 'lla', speak: 'Olla.', anim: 'anim-wobble', sound: 'growl' },
+      { chapter: 'I. Las Vocales', label: 'o O', lower: 'o', upper: 'O', phrase: 'O. O de oso, ojo y olla.',
+        items: [
+          { id: 'oso', first: 'O', rest: 'so', speak: 'Oso. O de oso.', anim: 'anim-wobble', sound: 'growl' },
+          { id: 'ojo', first: 'O', rest: 'jo', speak: 'Ojo. O de ojo.', anim: 'anim-bounce', sound: 'ping' },
+          { id: 'olla', first: 'O', rest: 'lla', speak: 'Olla. O de olla.', anim: 'anim-wobble', sound: 'growl' },
         ]},
-        u: { label: 'u U', lower: 'u', upper: 'U', phrase: 'U. U de uvas, uña y uno.', items: [
-          { id: 'uvas', first: 'U', rest: 'vas', speak: 'Uvas.', anim: 'anim-bounce', sound: 'ping' },
-          { id: 'una', first: 'U', rest: 'ña', speak: 'Uña.', anim: 'anim-wobble', sound: 'ping' },
-          { id: 'uno', first: 'U', rest: 'no', speak: 'Uno.', anim: 'anim-bounce', sound: 'ping' },
-        ]}
-      },
-      silabas: {
-        ma: { label: 'ma', lower: 'ma', upper: 'Ma', phrase: 'Ma de mamá.', reading: ['ma', 'Ma', 'ma-má', 'Mi mamá me ama'], items: [{ id: 'mama', first: 'Ma', rest: 'má', speak: 'Mamá.', anim: 'anim-bounce', sound: 'ping' }] },
-        me: { label: 'me', lower: 'me', upper: 'Me', phrase: 'Me de mesa.', reading: ['me', 'Me', 'me-sa', 'La mesa es mía'], items: [{ id: 'mesa', first: 'Me', rest: 'sa', speak: 'Mesa.', anim: 'anim-wobble', sound: 'growl' }] },
-        mi: { label: 'mi', lower: 'mi', upper: 'Mi', phrase: 'Mi de miel.', reading: ['mi', 'Mi', 'miel', 'Amo a mi mamá'], items: [{ id: 'miel', first: 'Mi', rest: 'el', speak: 'Miel.', anim: 'anim-bounce', sound: 'ping' }] },
-        mo: { label: 'mo', lower: 'mo', upper: 'Mo', phrase: 'Mo de mono.', reading: ['mo', 'Mo', 'mo-no', 'Ese mono mira'], items: [{ id: 'mono', first: 'Mo', rest: 'no', speak: 'Mono.', anim: 'anim-wobble', sound: 'growl' }] },
-        mu: { label: 'mu', lower: 'mu', upper: 'Mu', phrase: 'Mu de mula.', reading: ['mu', 'Mu', 'mu-la', 'La mula camina'], items: [{ id: 'mula', first: 'Mu', rest: 'la', speak: 'Mula.', anim: 'anim-bounce', sound: 'ping' }] },
-      }
-    };
+      { chapter: 'I. Las Vocales', label: 'u U', lower: 'u', upper: 'U', phrase: 'U. U de uvas, uña y uno.',
+        items: [
+          { id: 'uvas', first: 'U', rest: 'vas', speak: 'Uvas. U de uvas.', anim: 'anim-bounce', sound: 'ping' },
+          { id: 'una', first: 'U', rest: 'ña', speak: 'Uña. U de uña.', anim: 'anim-wobble', sound: 'ping' },
+          { id: 'uno', first: 'U', rest: 'no', speak: 'Uno. U de uno.', anim: 'anim-bounce', sound: 'ping' },
+        ]},
+      // Sílabas directas m
+      { chapter: 'II. Sílabas directas', label: 'ma', lower: 'ma', upper: 'Ma', phrase: 'Ma de mamá.', reading: ['ma', 'Ma', 'ma-má', 'Mi mamá me ama'],
+        items: [{ id: 'mama', first: 'Ma', rest: 'má', speak: 'Mamá. Ma de mamá.', anim: 'anim-bounce', sound: 'ping' }] },
+      { chapter: 'II. Sílabas directas', label: 'me', lower: 'me', upper: 'Me', phrase: 'Me de mesa.', reading: ['me', 'Me', 'me-sa', 'La mesa es mía'],
+        items: [{ id: 'mesa', first: 'Me', rest: 'sa', speak: 'Mesa. Me de mesa.', anim: 'anim-wobble', sound: 'growl' }] },
+      { chapter: 'II. Sílabas directas', label: 'mi', lower: 'mi', upper: 'Mi', phrase: 'Mi de miel.', reading: ['mi', 'Mi', 'miel', 'Amo a mi mamá'],
+        items: [{ id: 'miel', first: 'Mi', rest: 'el', speak: 'Miel. Mi de miel.', anim: 'anim-bounce', sound: 'ping' }] },
+      { chapter: 'II. Sílabas directas', label: 'mo', lower: 'mo', upper: 'Mo', phrase: 'Mo de mono.', reading: ['mo', 'Mo', 'mo-no', 'Ese mono mira'],
+        items: [{ id: 'mono', first: 'Mo', rest: 'no', speak: 'Mono. Mo de mono.', anim: 'anim-wobble', sound: 'growl' }] },
+      { chapter: 'II. Sílabas directas', label: 'mu', lower: 'mu', upper: 'Mu', phrase: 'Mu de mula.', reading: ['mu', 'Mu', 'mu-la', 'La mula camina'],
+        items: [{ id: 'mula', first: 'Mu', rest: 'la', speak: 'Mula. Mu de mula.', anim: 'anim-bounce', sound: 'ping' }] },
+    ];
 
-    let currentChapter = 'vocales', currentKey = 'a', currentColor = '#e6b800', brushSize = 22, planaMode = 'both';
-
+    /* ============== RUTAS DE SILUETA (Listas para reemplazar por tus dibujos) ============== */
     function defineShapePath(ctx, id) {
       ctx.beginPath();
       switch (id) {
@@ -520,179 +569,300 @@
     }
 
     function updateGlobalProgress() {
-      const count = Object.keys(completed).filter(k => completed[k]).length;
-      document.getElementById('globalProgress').textContent = `⭐ ${count} / 20 completadas`;
-      document.querySelectorAll('.lesson-tab').forEach(btn => {
-        const l = CHAPTERS[currentChapter][btn.dataset.key];
-        const doneAll = l.items.every(it => completed[it.id]);
-        const star = btn.querySelector('.tab-star');
-        if (star) star.textContent = doneAll ? '★' : '';
-      });
+      const doneCount = Object.keys(completed).filter(k => completed[k]).length;
+      document.getElementById('globalProgress').textContent = `⭐ ${doneCount} / 20 completadas`;
     }
 
-    function renderTabs() {
-      const tabsEl = document.getElementById('lessonTabs');
-      tabsEl.innerHTML = '';
-      Object.keys(CHAPTERS[currentChapter]).forEach(key => {
-        const l = CHAPTERS[currentChapter][key];
-        const btn = document.createElement('button');
-        btn.className = 'lesson-tab' + (key === currentKey ? ' active' : '');
-        btn.dataset.key = key;
-        btn.type = 'button';
-        const doneAll = l.items.every(it => completed[it.id]);
-        btn.innerHTML = `${l.label}<span class="tab-star">${doneAll ? '★' : ''}</span>`;
-        btn.addEventListener('click', () => { unlockAudio(); currentKey = key; renderLesson(); speakText(l.phrase); });
-        tabsEl.appendChild(btn);
-      });
-    }
-
-    function renderLesson() {
-      const lesson = CHAPTERS[currentChapter][currentKey];
-      document.getElementById('badgeLetter').textContent = lesson.label;
-      document.getElementById('planaTitle').textContent = `Plana de caligrafía — ${lesson.label}`;
-      document.getElementById('btnModeLower').textContent = `${lesson.lower} minúscula`;
-      document.getElementById('btnModeUpper').textContent = `${lesson.upper} mayúscula`;
-      document.getElementById('btnModeBoth').textContent = `${lesson.label} combinada`;
-
-      const strip = document.getElementById('readingStrip');
-      const chips = document.getElementById('syllableChips');
-      if (lesson.reading) {
-        strip.classList.add('visible');
-        chips.innerHTML = '';
-        lesson.reading.forEach(txt => {
-          const b = document.createElement('button'); b.className = 'syllable-chip'; b.type = 'button'; b.textContent = txt;
-          b.addEventListener('click', () => { unlockAudio(); speakText(txt); });
-          chips.appendChild(b);
-        });
-      } else strip.classList.remove('visible');
-
-      document.querySelectorAll('.lesson-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.key === currentKey));
-
-      const grid = document.getElementById('cardsGrid');
-      grid.innerHTML = '';
-      grid.style.gridTemplateColumns = lesson.items.length === 1 ? 'minmax(0, 420px)' : '';
-      grid.style.justifyContent = lesson.items.length === 1 ? 'center' : '';
-
-      lesson.items.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'card' + (completed[item.id] ? ' done' : '');
-        card.innerHTML = `
-          <span class="card-badge-done">⭐</span>
-          <h3 class="card-title"><span class="hl">${item.first}</span>${item.rest}</h3>
-          <div class="canvas-stage" id="stage-${item.id}"><canvas width="320" height="320"></canvas></div>
-          <div class="progress-wrap"><div class="progress-bar" id="prog-${item.id}" style="width:${completed[item.id] ? 100 : 0}%"></div></div>
-          <div class="card-actions">
-            <button class="btn-gold" data-play type="button">▶ ¡Darle vida!</button>
-            <button class="btn-outline" data-clear type="button">↺ Borrar</button>
-          </div>
-        `;
-        grid.appendChild(card);
-
-        const canvas = card.querySelector('canvas'), ctx = canvas.getContext('2d');
-        const pCanvas = document.createElement('canvas'); pCanvas.width = 320; pCanvas.height = 320;
-        const pCtx = pCanvas.getContext('2d');
-        const mCanvas = document.createElement('canvas'); mCanvas.width = 320; mCanvas.height = 320;
-        const mCtx = mCanvas.getContext('2d');
-        mCtx.fillStyle = '#000'; defineShapePath(mCtx, item.id); mCtx.fill();
-        const mData = mCtx.getImageData(0, 0, 320, 320).data;
-        let totalPx = 0; for (let i = 3; i < mData.length; i += 4) if (mData[i] > 128) totalPx++;
-
-        let drawing = false, lastX = 0, lastY = 0;
-        function redraw() {
-          ctx.clearRect(0, 0, 320, 320);
-          ctx.drawImage(pCanvas, 0, 0);
-          ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = '#2a221a'; defineShapePath(ctx, item.id); ctx.stroke(); ctx.restore();
-        }
-        function getPos(e) { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * (320 / r.width), y: (e.clientY - r.top) * (320 / r.height) }; }
-        function stroke(x1, y1, x2, y2) {
-          pCtx.save(); defineShapePath(pCtx, item.id); pCtx.clip();
-          pCtx.strokeStyle = currentColor; pCtx.lineWidth = brushSize; pCtx.lineCap = 'round'; pCtx.lineJoin = 'round';
-          pCtx.beginPath(); pCtx.moveTo(x1, y1); pCtx.lineTo(x2, y2); pCtx.stroke(); pCtx.restore(); redraw();
-        }
-        function celebrate() {
-          const st = document.getElementById(`stage-${item.id}`);
-          st.classList.remove(item.anim); void st.offsetWidth; st.classList.add(item.anim);
-          playFx(item.sound, item.speak);
-        }
-        function check() {
-          const img = pCtx.getImageData(0, 0, 320, 320).data;
-          let fill = 0; for (let i = 3; i < img.length; i += 4) if (mData[i] > 128 && img[i] > 30) fill++;
-          const pct = totalPx ? Math.min(100, Math.round((fill / totalPx) * 100)) : 0;
-          document.getElementById(`prog-${item.id}`).style.width = `${pct}%`;
-          if (pct >= 65 && !completed[item.id]) { completed[item.id] = true; card.classList.add('done'); saveProgress(); celebrate(); }
-        }
-
-        canvas.addEventListener('pointerdown', (e) => { unlockAudio(); drawing = true; canvas.setPointerCapture(e.pointerId); const p = getPos(e); lastX = p.x; lastY = p.y; stroke(p.x, p.y, p.x + 0.1, p.y + 0.1); });
-        canvas.addEventListener('pointermove', (e) => { if (!drawing) return; const p = getPos(e); stroke(lastX, lastY, p.x, p.y); lastX = p.x; lastY = p.y; });
-        canvas.addEventListener('pointerup', () => { if (drawing) { drawing = false; check(); } });
-        card.querySelector('[data-play]').addEventListener('click', celebrate);
-        card.querySelector('[data-clear]').addEventListener('click', () => { pCtx.clearRect(0, 0, 320, 320); document.getElementById(`prog-${item.id}`).style.width = '0%'; redraw(); });
-        redraw();
-      });
-
-      drawPlanaBackground();
+    function saveProgress() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
       updateGlobalProgress();
     }
 
-    document.querySelectorAll('.chapter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+    /* ============== RENDER DE PORTADA (VIDEO) ============== */
+    function renderCover() {
+      const book = document.getElementById('book');
+      book.classList.add('single-cover');
+      const mount = document.getElementById('pageMount');
+      const videoSrc = window.__COVER_VIDEO__ || 'Alegria de leer.mp4';
+
+      mount.innerHTML = `
+        <div class="page cover-page">
+          <video id="coverVideo" src="${videoSrc}" autoplay loop muted playsinline></video>
+          <div class="cover-overlay">
+            <button id="btnOpenBook" type="button">📖 Abrir la cartilla</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('pageIndicator').textContent = 'Portada';
+      document.getElementById('btnPrev').disabled = true;
+      document.getElementById('btnNext').disabled = false;
+
+      document.getElementById('btnOpenBook').addEventListener('click', () => {
         unlockAudio();
-        document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentChapter = btn.dataset.chapter;
-        currentKey = Object.keys(CHAPTERS[currentChapter])[0];
-        renderTabs(); renderLesson();
+        speakText('¡Bienvenidos a La Alegría de Leer! Libro primero.');
+        goToSpread(1, 'next');
       });
-    });
-
-    document.getElementById('btnSoundLetter').addEventListener('click', () => { unlockAudio(); speakText(CHAPTERS[currentChapter][currentKey].phrase); });
-    document.getElementById('btnResetProgress').addEventListener('click', () => { if (confirm('¿Reiniciar todas las estrellitas?')) { completed = {}; saveProgress(); renderTabs(); renderLesson(); } });
-
-    const COLORS = ['#e6b800', '#e74c3c', '#2ecc71', '#3498db', '#9b59b6', '#e67e22', '#8e5a2b', '#2c3e50'];
-    const paletteEl = document.getElementById('palette');
-    COLORS.forEach((hex, idx) => {
-      const b = document.createElement('button'); b.className = 'swatch' + (idx === 0 ? ' active' : ''); b.type = 'button'; b.style.background = hex;
-      b.addEventListener('click', () => { unlockAudio(); document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active')); b.classList.add('active'); currentColor = hex; });
-      paletteEl.appendChild(b);
-    });
-    document.getElementById('brushSize').addEventListener('input', (e) => brushSize = parseInt(e.target.value, 10));
-
-    const planaCanvas = document.getElementById('planaCanvas'), pCtx = planaCanvas.getContext('2d');
-    let pDrawing = false, pLast = { x: 0, y: 0 };
-    function resizePlana() { const r = planaCanvas.parentElement.getBoundingClientRect(); planaCanvas.width = r.width; planaCanvas.height = r.height; drawPlanaBackground(); }
-    function drawPlanaBackground() {
-      const w = planaCanvas.width, h = planaCanvas.height;
-      pCtx.clearRect(0, 0, w, h);
-      const y1 = h * 0.25, y2 = h * 0.50, y3 = h * 0.75;
-      pCtx.lineWidth = 2; pCtx.strokeStyle = '#9db4c0';
-      pCtx.beginPath(); pCtx.moveTo(0, y1); pCtx.lineTo(w, y1); pCtx.moveTo(0, y3); pCtx.lineTo(w, y3); pCtx.stroke();
-      pCtx.setLineDash([8, 8]); pCtx.strokeStyle = '#c0392b';
-      pCtx.beginPath(); pCtx.moveTo(0, y2); pCtx.lineTo(w, y2); pCtx.stroke(); pCtx.setLineDash([]);
-      const lesson = CHAPTERS[currentChapter][currentKey];
-      const step = Math.max(lesson.lower.length > 1 ? 150 : 90, w / (lesson.lower.length > 1 ? 5 : 8));
-      pCtx.font = `italic bold ${Math.round(h * (lesson.lower.length > 1 ? 0.34 : 0.42))}px Georgia, serif`;
-      pCtx.fillStyle = 'rgba(130, 120, 105, 0.24)';
-      for (let x = 28, i = 0; x < w - 50; x += step, i++) {
-        const g = planaMode === 'upper' ? lesson.upper : planaMode === 'lower' ? lesson.lower : (i % 2 === 0 ? lesson.lower : lesson.upper);
-        pCtx.fillText(g, x, y3 - 6);
-      }
     }
-    planaCanvas.addEventListener('pointerdown', (e) => { unlockAudio(); pDrawing = true; planaCanvas.setPointerCapture(e.pointerId); const r = planaCanvas.getBoundingClientRect(); pLast = { x: (e.clientX - r.left) * (planaCanvas.width / r.width), y: (e.clientY - r.top) * (planaCanvas.height / r.height) }; });
-    planaCanvas.addEventListener('pointermove', (e) => {
-      if (!pDrawing) return;
-      const r = planaCanvas.getBoundingClientRect(), p = { x: (e.clientX - r.left) * (planaCanvas.width / r.width), y: (e.clientY - r.top) * (planaCanvas.height / r.height) };
-      pCtx.strokeStyle = '#2a221a'; pCtx.lineWidth = e.pressure ? Math.max(3, e.pressure * 10) : 5; pCtx.lineCap = 'round'; pCtx.lineJoin = 'round';
-      pCtx.beginPath(); pCtx.moveTo(pLast.x, pLast.y); pCtx.lineTo(p.x, p.y); pCtx.stroke(); pLast = p;
-    });
-    planaCanvas.addEventListener('pointerup', () => pDrawing = false);
-    document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { planaMode = b.dataset.mode; drawPlanaBackground(); }));
-    document.getElementById('btnClearPlana').addEventListener('click', drawPlanaBackground);
-    window.addEventListener('resize', resizePlana);
 
-    initCoverImage();
-    resizePlana();
-    renderTabs();
-    renderLesson();
+    /* ============== RENDER DE PLIEGO DOBLE ============== */
+    let activeItemIndex = 0;
+
+    function renderSpread(idx) {
+      const book = document.getElementById('book');
+      book.classList.remove('single-cover');
+      const spread = SPREADS[idx - 1];
+      if (activeItemIndex >= spread.items.length) activeItemIndex = 0;
+      const item = spread.items[activeItemIndex];
+      const leftNum = (idx * 2) - 1;
+      const rightNum = idx * 2;
+
+      const mount = document.getElementById('pageMount');
+      mount.innerHTML = `
+        <!-- PÁGINA IZQUIERDA: COLOREO E IDEOVISUAL -->
+        <section class="page page-left">
+          <div class="lesson-head">
+            <div class="lesson-title-wrap">
+              <div class="badge">${spread.label}</div>
+              <div>
+                <h2>${spread.chapter}</h2>
+                <p>Colorea sin salirte del borde</p>
+              </div>
+            </div>
+            <button class="btn btn-green" id="btnSpeakLesson" type="button">🔊 Escuchar</button>
+          </div>
+
+          <div class="palette-row">
+            <div class="swatches" id="swatches"></div>
+            <input type="range" id="brushSize" min="10" max="42" value="${brushSize}" title="Grosor" />
+          </div>
+
+          ${spread.items.length > 1 ? `
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              ${spread.items.map((it, i) => `
+                <button class="btn ${i === activeItemIndex ? 'btn-gold' : 'btn-light'}" data-item-idx="${i}" type="button">
+                  ${completed[it.id] ? '⭐ ' : ''}${it.first}${it.rest}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="color-card ${completed[item.id] ? 'done' : ''}" id="colorCard">
+            <h3 class="word-title"><span class="hl">${item.first}</span>${item.rest}</h3>
+            <div class="canvas-stage" id="colorStage">
+              <canvas id="colorCanvas" width="320" height="320"></canvas>
+            </div>
+            <div class="progress-wrap"><div class="progress-bar" id="progBar" style="width:${completed[item.id] ? 100 : 0}%"></div></div>
+            <div style="width:100%;display:flex;justify-content:space-between;gap:8px;">
+              <button class="btn btn-gold" id="btnLife" type="button">▶ ¡Darle vida!</button>
+              <button class="btn btn-light" id="btnClearColor" type="button">↺ Borrar</button>
+            </div>
+          </div>
+
+          <div class="page-footer">
+            <span>La Alegría de Leer</span>
+            <span>Pág. ${leftNum}</span>
+          </div>
+        </section>
+
+        <!-- PÁGINA DERECHA: LECTURA SILÁBICA Y PLANA -->
+        <section class="page page-right">
+          <div class="lesson-head">
+            <div>
+              <h2>Plana de caligrafía — ${spread.label}</h2>
+              <p>Traza con dedo o lápiz óptico en el renglón ferrocarril</p>
+            </div>
+          </div>
+
+          ${spread.reading ? `
+            <div class="reading-strip">
+              <div style="font-family:system-ui,sans-serif;font-size:0.88rem;color:#5a4e3e;">Toca cada sílaba o frase:</div>
+              <div class="chips">
+                ${spread.reading.map(r => `<button class="chip" data-read="${r}" type="button">${r}</button>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button class="btn btn-light" data-mode="lower" type="button">${spread.lower} minúscula</button>
+            <button class="btn btn-light" data-mode="upper" type="button">${spread.upper} mayúscula</button>
+            <button class="btn btn-light" data-mode="both" type="button">${spread.label} combinada</button>
+            <button class="btn btn-light" id="btnClearPlana" type="button">↺ Limpiar plana</button>
+          </div>
+
+          <div class="plana-wrap"><canvas id="planaCanvas"></canvas></div>
+
+          <div class="page-footer">
+            <span>Método Ideovisual</span>
+            <span>Pág. ${rightNum}</span>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('pageIndicator').textContent = `${spread.chapter} · ${spread.label} (Págs. ${leftNum}–${rightNum})`;
+      document.getElementById('btnPrev').disabled = false;
+      document.getElementById('btnNext').disabled = idx >= SPREADS.length;
+
+      // Eventos de encabezado y selector de figuras
+      document.getElementById('btnSpeakLesson').addEventListener('click', () => { unlockAudio(); speakText(spread.phrase); });
+      mount.querySelectorAll('[data-item-idx]').forEach(b => {
+        b.addEventListener('click', () => { activeItemIndex = parseInt(b.dataset.itemIdx, 10); renderSpread(idx); });
+      });
+      mount.querySelectorAll('[data-read]').forEach(b => {
+        b.addEventListener('click', () => { unlockAudio(); speakText(b.dataset.read); });
+      });
+
+      // Paleta
+      const swatches = document.getElementById('swatches');
+      COLORS.forEach(hex => {
+        const s = document.createElement('button');
+        s.className = 'swatch' + (hex === currentColor ? ' active' : '');
+        s.style.background = hex;
+        s.type = 'button';
+        s.addEventListener('click', () => {
+          unlockAudio();
+          currentColor = hex;
+          swatches.querySelectorAll('.swatch').forEach(x => x.classList.remove('active'));
+          s.classList.add('active');
+        });
+        swatches.appendChild(s);
+      });
+      document.getElementById('brushSize').addEventListener('input', e => brushSize = parseInt(e.target.value, 10));
+
+      // Lienzo de coloreado con recorte de contorno
+      const cCanvas = document.getElementById('colorCanvas');
+      const cCtx = cCanvas.getContext('2d');
+      const pCanvas = document.createElement('canvas'); pCanvas.width = 320; pCanvas.height = 320;
+      const pCtx = pCanvas.getContext('2d');
+      const mCanvas = document.createElement('canvas'); mCanvas.width = 320; mCanvas.height = 320;
+      const mCtx = mCanvas.getContext('2d');
+      mCtx.fillStyle = '#000'; defineShapePath(mCtx, item.id); mCtx.fill();
+      const mData = mCtx.getImageData(0, 0, 320, 320).data;
+      let totalPx = 0; for (let i = 3; i < mData.length; i += 4) if (mData[i] > 128) totalPx++;
+
+      function redraw() {
+        cCtx.clearRect(0, 0, 320, 320);
+        cCtx.drawImage(pCanvas, 0, 0);
+        cCtx.save(); cCtx.lineWidth = 4; cCtx.strokeStyle = '#2a221a'; defineShapePath(cCtx, item.id); cCtx.stroke(); cCtx.restore();
+      }
+      function getPos(e) {
+        const r = cCanvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (320 / r.width), y: (e.clientY - r.top) * (320 / r.height) };
+      }
+      function stroke(x1, y1, x2, y2) {
+        pCtx.save(); defineShapePath(pCtx, item.id); pCtx.clip();
+        pCtx.strokeStyle = currentColor; pCtx.lineWidth = brushSize; pCtx.lineCap = 'round'; pCtx.lineJoin = 'round';
+        pCtx.beginPath(); pCtx.moveTo(x1, y1); pCtx.lineTo(x2, y2); pCtx.stroke(); pCtx.restore();
+        redraw();
+      }
+      function celebrate() {
+        const st = document.getElementById('colorStage');
+        st.classList.remove(item.anim); void st.offsetWidth; st.classList.add(item.anim);
+        playFx(item.sound, item.speak);
+      }
+      function checkProgress() {
+        const img = pCtx.getImageData(0, 0, 320, 320).data;
+        let fill = 0; for (let i = 3; i < img.length; i += 4) if (mData[i] > 128 && img[i] > 30) fill++;
+        const pct = totalPx ? Math.min(100, Math.round((fill / totalPx) * 100)) : 0;
+        document.getElementById('progBar').style.width = `${pct}%`;
+        if (pct >= 65 && !completed[item.id]) {
+          completed[item.id] = true;
+          document.getElementById('colorCard').classList.add('done');
+          saveProgress();
+          celebrate();
+        }
+      }
+
+      let cDraw = false, lx = 0, ly = 0;
+      cCanvas.addEventListener('pointerdown', e => { unlockAudio(); cDraw = true; cCanvas.setPointerCapture(e.pointerId); const p = getPos(e); lx = p.x; ly = p.y; stroke(p.x, p.y, p.x + 0.1, p.y + 0.1); });
+      cCanvas.addEventListener('pointermove', e => { if (!cDraw) return; const p = getPos(e); stroke(lx, ly, p.x, p.y); lx = p.x; ly = p.y; });
+      cCanvas.addEventListener('pointerup', () => { if (cDraw) { cDraw = false; checkProgress(); } });
+      document.getElementById('btnLife').addEventListener('click', celebrate);
+      document.getElementById('btnClearColor').addEventListener('click', () => { pCtx.clearRect(0, 0, 320, 320); document.getElementById('progBar').style.width = '0%'; redraw(); });
+      redraw();
+
+      // Lienzo de plana con renglón ferrocarril
+      const planaCanvas = document.getElementById('planaCanvas');
+      const plCtx = planaCanvas.getContext('2d');
+      function resizePlana() {
+        const r = planaCanvas.parentElement.getBoundingClientRect();
+        planaCanvas.width = Math.max(300, Math.floor(r.width));
+        planaCanvas.height = Math.max(180, Math.floor(r.height));
+        drawPlanaBg();
+      }
+      function drawPlanaBg() {
+        const w = planaCanvas.width, h = planaCanvas.height;
+        plCtx.clearRect(0, 0, w, h);
+        const y1 = h * 0.25, y2 = h * 0.50, y3 = h * 0.75;
+        plCtx.lineWidth = 2; plCtx.strokeStyle = '#9db4c0';
+        plCtx.beginPath(); plCtx.moveTo(0, y1); plCtx.lineTo(w, y1); plCtx.moveTo(0, y3); plCtx.lineTo(w, y3); plCtx.stroke();
+        plCtx.setLineDash([8, 8]); plCtx.strokeStyle = '#c0392b';
+        plCtx.beginPath(); plCtx.moveTo(0, y2); plCtx.lineTo(w, y2); plCtx.stroke(); plCtx.setLineDash([]);
+        const step = Math.max(spread.lower.length > 1 ? 140 : 86, w / (spread.lower.length > 1 ? 5 : 7));
+        plCtx.font = `italic bold ${Math.round(h * (spread.lower.length > 1 ? 0.34 : 0.42))}px Georgia, serif`;
+        plCtx.fillStyle = 'rgba(130, 120, 105, 0.24)';
+        for (let x = 22, i = 0; x < w - 40; x += step, i++) {
+          const g = planaMode === 'upper' ? spread.upper : planaMode === 'lower' ? spread.lower : (i % 2 === 0 ? spread.lower : spread.upper);
+          plCtx.fillText(g, x, y3 - 6);
+        }
+      }
+      let pDraw = false, pLast = { x: 0, y: 0 };
+      planaCanvas.addEventListener('pointerdown', e => { unlockAudio(); pDraw = true; planaCanvas.setPointerCapture(e.pointerId); const r = planaCanvas.getBoundingClientRect(); pLast = { x: (e.clientX - r.left) * (planaCanvas.width / r.width), y: (e.clientY - r.top) * (planaCanvas.height / r.height) }; });
+      planaCanvas.addEventListener('pointermove', e => {
+        if (!pDraw) return;
+        const r = planaCanvas.getBoundingClientRect();
+        const p = { x: (e.clientX - r.left) * (planaCanvas.width / r.width), y: (e.clientY - r.top) * (planaCanvas.height / r.height) };
+        plCtx.strokeStyle = '#2a221a'; plCtx.lineWidth = e.pressure ? Math.max(3, e.pressure * 10) : 5;
+        plCtx.lineCap = 'round'; plCtx.lineJoin = 'round';
+        plCtx.beginPath(); plCtx.moveTo(pLast.x, pLast.y); plCtx.lineTo(p.x, p.y); plCtx.stroke();
+        pLast = p;
+      });
+      planaCanvas.addEventListener('pointerup', () => pDraw = false);
+      mount.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { planaMode = b.dataset.mode; drawPlanaBg(); }));
+      document.getElementById('btnClearPlana').addEventListener('click', drawPlanaBg);
+      resizePlana();
+    }
+
+    /* ============== TRANSICIÓN 3D REAL DE PASO DE PÁGINA ============== */
+    function goToSpread(target, dir) {
+      if (isFlipping || target < 0 || target > SPREADS.length || target === spreadIndex) return;
+      isFlipping = true;
+      playFlipSound();
+      const sheet = document.getElementById('flipSheet');
+      sheet.className = 'flip-sheet ' + (dir === 'next' ? 'animating-next' : 'animating-prev');
+
+      setTimeout(() => {
+        spreadIndex = target;
+        activeItemIndex = 0;
+        if (spreadIndex === 0) renderCover();
+        else renderSpread(spreadIndex);
+      }, 360);
+
+      setTimeout(() => {
+        sheet.className = 'flip-sheet';
+        isFlipping = false;
+      }, 740);
+    }
+
+    document.getElementById('btnPrev').addEventListener('click', () => goToSpread(spreadIndex - 1, 'prev'));
+    document.getElementById('btnNext').addEventListener('click', () => goToSpread(spreadIndex + 1, 'next'));
+    document.getElementById('btnGoCover').addEventListener('click', () => goToSpread(0, 'prev'));
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (confirm('¿Reiniciar todas las estrellitas de progreso?')) {
+        completed = {}; saveProgress();
+        if (spreadIndex > 0) renderSpread(spreadIndex);
+      }
+    });
+
+    // Atajos de teclado para Smart TV / PC (control remoto o flechas)
+    window.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') goToSpread(spreadIndex + 1, 'next');
+      if (e.key === 'ArrowLeft') goToSpread(spreadIndex - 1, 'prev');
+    });
+
+    updateGlobalProgress();
+    renderCover();
   </script>
 </body>
 </html>
+
